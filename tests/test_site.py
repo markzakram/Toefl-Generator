@@ -111,7 +111,7 @@ def test_bank_berisi_bentuk_per_section(batch_dir, tmp_path):
     assert result["missing"] == [] and result["forms"] == {"listening": 1, "structure": 1, "reading": 0}
     listening = manifest["forms"]["listening"][0]
     assert listening["label"] == "Listening 1" and listening["id"] == "seed-7-P1-listening"
-    assert listening["source"] == "seed-7 paket 1" and listening["count"] == 4
+    assert listening["source"] == "seed-7 paket 1" and listening["count"] == listening["audioCount"] == 4
     body = _body(out, key, listening)
     assert body["section"]["id"] == "listening" and len(body["items"]) == 4
     assert body["meta"]["batch"] == "seed-7"
@@ -122,6 +122,7 @@ def test_bank_berisi_bentuk_per_section(batch_dir, tmp_path):
     assert rows[1]["seconds"] == 65.0
     assert manifest["forms"]["structure"][0]["label"] == "Structure 1"
     assert [s["id"] for s in manifest["sections"]] == ["listening", "structure", "reading"]
+    assert [(s["items"], s["minutes"]) for s in manifest["sections"]] == [(50, 35), (40, 25), (50, 55)]
 
 
 def test_beberapa_batch_menambah_bentuk(tmp_path):
@@ -208,7 +209,10 @@ def test_bangun_ulang_menghapus_file_lama(batch_dir, tmp_path):
 
 def test_audio_yang_hilang_dilaporkan(batch_dir, tmp_path):
     (batch_dir / "P1" / "audio" / "P1_L_C_039.mp3").unlink()
-    assert build_site([batch_dir], tmp_path / "situs", PASSWORD)["missing"] == ["P1_L_C_039.mp3"]
+    out = tmp_path / "situs"
+    assert build_site([batch_dir], out, PASSWORD)["missing"] == ["P1_L_C_039.mp3"]
+    _, manifest = _open_manifest(out)
+    assert manifest["forms"]["listening"][0]["audioCount"] == 3
 
 
 def test_mode_tanpa_sandi_menyimpan_file_apa_adanya(batch_dir, tmp_path):

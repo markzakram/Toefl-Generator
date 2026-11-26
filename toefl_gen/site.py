@@ -201,6 +201,7 @@ def _forms(batch_dir, store, missing):
                 "id": f"{info['batch']}-P{paket}-{section}",
                 "source": f"{info['batch']} paket {paket}",
                 "count": spec["count"],
+                **({"audioCount": len(audio)} if section == "listening" else {}),
                 "title": info.get("label"),
                 "file": store.data(json.dumps(body, ensure_ascii=False).encode("utf-8")),
             }))
@@ -258,7 +259,7 @@ def build_site(batch_dirs, out, password):
     manifest = {
         "forms": forms,
         "practice": practice,
-        "sections": [{"id": section, "label": spec["label"], "short": SHORT_LABELS[section]} for section, spec in SECTIONS.items()],
+        "sections": [{"id": section, "short": SHORT_LABELS[section], **spec} for section, spec in SECTIONS.items()],
         "template": store.data(embed_assets(REVIEW_TEMPLATE_PATH.read_text(encoding="utf-8")).encode("utf-8")),
         "guide": GUIDE,
         "baseline": AWAM_BASELINE,

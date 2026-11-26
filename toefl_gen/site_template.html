@@ -127,7 +127,6 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
 .nav-item.active { background: var(--tint); color: var(--navy); font-weight: 700; box-shadow: inset 3px 0 0 var(--red); }
 .nav-count { margin-left: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 5px; font-size: 11px; padding: 0 6px; }
 .sidebar-bottom { margin-top: auto; padding: 20px 8px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-.sidebar-bottom strong { font-size: 12px; color: var(--ink); }
 .sidebar-bottom p { font-size: 12px; color: var(--muted); line-height: 1.6; }
 .lock-state { display: flex; align-items: center; gap: 8px; }
 .sidebar-link { border: 0; background: none; padding: 6px 0; display: flex; align-items: center; gap: 8px; color: var(--indigo); font-size: 12px; font-weight: 700; justify-self: start; }
@@ -141,42 +140,79 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
 .topbar-package { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .topbar-package select { width: auto; min-width: 120px; min-height: 34px; font-size: 12.5px; font-weight: 700; color: var(--navy); border-color: var(--line); }
 .save-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.page-content { max-width: 1720px; margin: auto; padding: 24px max(28px, env(safe-area-inset-right, 0px)) 72px 28px; display: grid; gap: 18px; }
+.page-content { max-width: 1440px; margin: auto; padding: 28px max(28px, env(safe-area-inset-right, 0px)) 56px 28px; display: grid; gap: 20px; }
+.page-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.page-title h1 { font-size: clamp(24px, 3vw, 30px); letter-spacing: -.035em; }
+.page-title h1:focus { outline: none; }
 .page-title p { color: var(--muted); font-size: 13.5px; margin-top: 4px; max-width: 760px; }
+#page-actions:empty { display: none; }
 .global-message { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 9px; font-size: 13px; background: var(--warn-tint); color: var(--warn); border: 1px solid var(--warn-line); font-weight: 600; }
 
-/* Panel dan isian */
+/* Dasbor produksi */
 .panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow-panel); display: grid; gap: 14px; min-width: 0; align-content: start; }
-.section-heading { display: flex; align-items: flex-start; gap: 12px; }
-.section-heading p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-.step-dot { background: var(--tint); color: var(--navy); border: 1px solid var(--tint-line); width: 27px; height: 27px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: none; }
+.dashboard { display: grid; gap: 16px; }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.metric { gap: 2px; padding: 16px 18px; }
+.metric dt { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.metric dd { display: grid; gap: 3px; margin: 0; }
+.metric strong { color: var(--navy); font: 800 28px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.metric p { font-size: 12px; color: var(--muted); }
+.tile-icon { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--tint); color: var(--indigo); }
+.tile-icon .icon { width: 17px; height: 17px; }
+.stock-panel { padding: 0; gap: 0; }
+.stock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 18px 20px; }
+.stock-format { font-size: 12px; font-weight: 600; color: var(--indigo); background: var(--tint); border-radius: 6px; padding: 3px 8px; }
+.stock-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.stock-table th, .stock-table td { text-align: left; border-top: 1px solid var(--line-soft); padding: 11px 14px; vertical-align: middle; }
+.stock-table th:first-child { padding-left: 20px; }
+.stock-table :is(th, td):last-child { padding-right: 20px; }
+.stock-table thead { background: var(--surface); color: var(--muted); font-size: 11.5px; }
+.stock-table thead th { padding-block: 8px; font-weight: 700; }
+.stock-table tbody th { width: 42%; }
+.stock-table small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.stock-section { display: flex; gap: 10px; align-items: center; color: var(--navy); }
+.stock-compact { display: none; }
+.availability { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--good); }
+.availability.warn { color: var(--warn); }
+.availability .icon { width: 14px; height: 14px; }
+.audio-meter { display: grid; gap: 3px; max-width: 132px; }
+.audio-meter .meter { height: 4px; }
+.audio-meter.warn .meter span { background: var(--warn); }
+.dashboard-bottom { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+.panel-copy { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.panel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.batch-progress { display: grid; gap: 5px; }
+
+/* Formulir tryout dan set latihan */
+.build-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 316px); gap: 16px; align-items: start; }
 .seed-row { display: flex; gap: 8px; }
 .seed-row input { flex: 1; font-variant-numeric: tabular-nums; }
-.legend { font-size: 13px; font-weight: 600; }
-.mode-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.mode-card { position: relative; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--sheet); display: grid; gap: 2px; cursor: pointer; }
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
+.mode-card { position: relative; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--sheet); display: grid; gap: 3px; cursor: pointer; }
 .mode-card:hover { border-color: var(--line-strong); }
-.mode-card input { position: absolute; top: 12px; right: 12px; }
-.mode-card strong { font: 800 15px/1.3 var(--font-display); color: var(--navy); padding-right: 22px; }
-.mode-card span { font-size: 11.5px; color: var(--muted); }
+.mode-card input { position: absolute; top: 16px; right: 12px; }
+.mode-card .tile-icon { width: 28px; height: 28px; margin-bottom: 3px; }
+.mode-card strong { font: 800 14px/1.3 var(--font-display); color: var(--navy); }
+.mode-card small { font-size: 11.5px; color: var(--muted); }
+.mode-card:has(input:disabled) { background: var(--surface); cursor: default; }
+.mode-card input:disabled { cursor: default; }
 .mode-card:has(input:checked) { border-color: var(--indigo); background: var(--tint); box-shadow: inset 0 0 0 1px var(--indigo); }
-.mode-card:has(input:focus-visible) { outline: 3px solid var(--red); outline-offset: 2px; }
 .gen-form { display: grid; gap: 16px; }
-.gen-grid { display: grid; gap: 16px; }
-.col-control { container-type: inline-size; min-width: 0; display: grid; gap: 16px; align-content: start; }
-@container (min-width: 620px) {
-  .gen-grid { grid-template-columns: 1fr 1fr; }
-  .gen-grid .span-all { grid-column: 1 / -1; }
-  .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+.gen-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 16px; }
+.gen-form fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.gen-form legend { padding: 0; margin-bottom: 7px; }
+.selection-summary { display: grid; gap: 12px; }
+.selection-summary dl { display: grid; gap: 7px; margin: 0; }
+.selection-summary dl div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line-soft); padding-bottom: 7px; font-size: 13px; }
+.selection-summary dd { margin: 0; font-weight: 700; white-space: nowrap; }
 
-/* Ruang kerja: kontrol | ringkasan dan unduhan | audio */
-.workspace { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+/* Hasil: ringkasan dan unduhan | audio */
+.practice-layout { display: grid; grid-template-columns: minmax(0, 256px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .col-result { container-type: inline-size; min-width: 0; }
 .desk { display: grid; grid-template-columns: minmax(0, 310px) minmax(0, 1fr); gap: 16px; align-items: start; }
-.desk.single { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.desk.single { grid-template-columns: minmax(0, 1fr); max-width: 620px; }
 .col-info { display: grid; gap: 16px; min-width: 0; }
-@container (max-width: 760px) { .desk { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 680px) { .desk { grid-template-columns: minmax(0, 1fr); } }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); border: 1px solid var(--line); border-radius: 10px; padding: 12px 4px; }
 .stats > div { padding: 0 12px; border-right: 1px solid var(--line); }
 .stats > div:last-child { border-right: 0; }
@@ -193,6 +229,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
 .tag { display: inline-block; font-size: 10px; line-height: 1.4; letter-spacing: .03em; font-weight: 700; padding: 3px 7px; border-radius: 4px; background: var(--tint); color: var(--indigo); white-space: nowrap; }
 .empty-state { padding: 56px 28px; background: var(--sheet); border: 1px dashed var(--line-strong); border-radius: 12px; text-align: center; display: grid; justify-items: center; gap: 8px; }
 .empty-state p { color: var(--muted); font-size: 13.5px; max-width: 460px; }
+.empty-state button { margin-top: 8px; }
 .empty-icon { width: 68px; height: 68px; border-radius: 18px; background: var(--pale); color: var(--indigo); display: grid; place-items: center; margin-bottom: 8px; }
 .empty-icon .icon { width: 28px; height: 28px; stroke-width: 1.6; }
 .set-card { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 9px; background: var(--sheet); padding: 12px 14px; display: grid; gap: 2px; }
@@ -291,7 +328,6 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
 }
 
 /* Lebar layar */
-@media (max-width: 1380px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1250px) {
   .sidebar { width: 210px; padding-inline: 12px; }
   .main-content { margin-left: 210px; width: calc(100% - 210px); }
@@ -306,6 +342,10 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   .sidebar-link .icon { width: 18px; height: 18px; }
   .main-content { margin-left: 76px; width: calc(100% - 76px); }
   #menu-btn { display: none; }
+}
+@media (max-width: 880px) {
+  .build-layout { grid-template-columns: minmax(0, 1fr); }
+  .practice-layout { grid-template-columns: minmax(0, 1fr); }
 }
 /* Menu diciutkan manual (seperti UTBK Generator): sama dengan rail di layar sedang. */
 @media (min-width: 961px) {
@@ -327,7 +367,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   .brand strong span { margin-top: 3px; font-size: 9.5px; }
   .brand-mark { width: 38px; height: 38px; border-radius: 10px; }
   .brand-mark img { width: 28px; height: 28px; }
-  .sidebar nav { flex: 1 1 100%; display: flex; gap: 6px; overflow-x: auto; }
+  .sidebar nav { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px; }
   .nav-item { padding: 8px 12px; gap: 8px; font-size: 13px; flex: none; }
   .nav-item > span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
   .nav-item.active { box-shadow: inset 0 -2px 0 var(--red); }
@@ -336,8 +376,28 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   .topbar { position: static; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
   .page-content { padding: 18px max(16px, env(safe-area-inset-right, 0px)) 72px max(16px, env(safe-area-inset-left, 0px)); }
   .panel { padding: 16px; }
+  .stock-panel { padding: 0; }
+  .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric { padding: 12px; }
+  .metric strong { font-size: 24px; }
+  .dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
   .work-head, .item, .part-head, .player { padding-inline: 14px; }
   h1 { font-size: 20px; }
+}
+@media (max-width: 520px) {
+  .stock-head { padding: 12px; }
+  .stock-table th, .stock-table td { padding-inline: 6px; }
+  .stock-table th:first-child { padding-left: 12px; }
+  .stock-table :is(th, td):nth-child(3) { padding-right: 12px; }
+  .stock-table td strong { white-space: nowrap; }
+  .stock-readiness { display: none; }
+  .stock-compact { display: block; margin-top: 4px; }
+  .stock-table .tile-icon { display: none; }
+  .stock-table tbody th { width: auto; }
+  .stock-table small, .stock-table .availability { font-size: 11px; }
+  .stock-table .availability .icon { display: none; }
+  .gen-grid { grid-template-columns: minmax(0, 1fr); }
+  .segmented button { padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -367,13 +427,13 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     </div>
     <div class="nav-label">MENU</div>
     <nav aria-label="Halaman">
-      <button type="button" class="nav-item" id="page-tryout" data-page="tryout" title="Buat tryout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Buat tryout</span></button>
+      <button type="button" class="nav-item" id="page-dasbor" data-page="dasbor" title="Dasbor"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Dasbor</span></button>
+      <button type="button" class="nav-item" id="page-tryout" data-page="tryout" title="Buat tryout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8m-4-4h8"/></svg><span>Buat tryout</span></button>
+      <button type="button" class="nav-item" id="page-hasil" data-page="hasil" title="Hasil paket"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V8m8 0h4m-4 4h4"/></svg><span>Hasil paket</span></button>
       <button type="button" class="nav-item" id="page-latihan" data-page="latihan" title="Set latihan"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg><span>Set latihan</span><span class="nav-count" id="practice-count"></span></button>
     </nav>
     <div class="sidebar-bottom">
-      <strong>Bank soal</strong>
-      <p id="bank-summary"></p>
-      <p class="lock-state"><span class="dot" id="lock-dot"></span><span id="lock-text">Terkunci kata sandi</span></p>
+      <p class="lock-state"><span class="dot" id="lock-dot"></span><span id="lock-text">Akses tim dengan kata sandi</span></p>
       <button type="button" class="sidebar-link" id="lock-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Kunci halaman</span></button>
       <button type="button" class="sidebar-link" id="menu-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span>Ciutkan menu</span></button>
     </div>
@@ -382,12 +442,16 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     <header class="topbar">
       <nav class="breadcrumb" aria-label="Lokasi" id="breadcrumb"></nav>
       <label class="topbar-package" id="topbar-package" hidden>Paket <select id="paket-select"></select></label>
+      <p class="topbar-package num" id="topbar-items" hidden></p>
       <p class="save-status" id="save-status" hidden><span class="dot"></span>Centang input tersimpan di perangkat ini</p>
       <button type="button" class="icon-button" data-theme-toggle aria-label="Ganti mode terang atau gelap"></button>
     </header>
     <main class="page-content">
       <p class="global-message" id="plain-note" hidden>Versi lokal tanpa kata sandi. Berisi kunci jawaban, jadi jangan diunggah ke internet dalam bentuk ini.</p>
-      <div class="page-title"><h1 id="page-heading"></h1><p id="page-lede"></p></div>
+      <div class="page-title">
+        <div><h1 id="page-heading" tabindex="-1"></h1><p id="page-lede"></p></div>
+        <div class="panel-foot" id="page-actions"></div>
+      </div>
       <div id="content"></div>
     </main>
   </div>
@@ -407,10 +471,25 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   const bodies = new Map();
   const saved = new Set();
   const audioUrls = new Map();
-  const state = { page: 'tryout', seed: '2026', count: 1, sections: null, run: null, paketIndex: 0, practiceIndex: null, practice: null, filter: 'all',
+  const state = { page: 'dasbor', seed: '2026', count: 1, sections: null, run: null, paketIndex: 0, practiceIndex: null, practice: null, filter: 'all',
     view: 'desk', reader: { index: 0, withKey: true } };
   const LETTERS = ['A', 'B', 'C', 'D'];
+  const PAGES = {
+    dasbor: { label: 'Dasbor', heading: 'Dasbor TOEFL ITP', lede: 'Pantau stok soal dan kesiapan audio sebelum menyusun paket.' },
+    tryout: { label: 'Buat tryout', lede: 'Pilih section, jumlah paket, dan seed untuk menyusun tryout dari bank soal.' },
+    hasil: { label: 'Hasil paket', lede: 'Tinjau soal, dengarkan audio Listening, dan unduh paket untuk input SiAdu.' },
+    latihan: { label: 'Set latihan', lede: 'Buka set latihan per bagian untuk melihat soal, audio, dan file unduhan.' },
+  };
+  const SECTION_INFO = {
+    listening: { icon: 'headphones', detail: 'Part A–C · Percakapan dan kuliah' },
+    structure: { icon: 'file', detail: 'Melengkapi kalimat dan identifikasi kesalahan' },
+    reading: { icon: 'book', detail: 'Pemahaman bacaan akademik' },
+  };
+  const formatNumber = new Intl.NumberFormat('id-ID');
+  const number = n => formatNumber.format(n);
+  const itemCount = forms => forms.reduce((total, form) => total + form.count, 0);
   let key = null, manifest = null, player = null, playingNo = null;
+  let generating = false, practiceRequest = 0, playbackRequest = 0;
 
   // Ikon garis 24x24 (gaya Lucide).
   const PATHS = {
@@ -431,6 +510,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
     chevronLeft: '<path d="m15 6-6 6 6 6"/>',
     chevronRight: '<path d="m9 6 6 6-6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
   };
   const PART_NAMES = { A: 'Percakapan pendek', B: 'Percakapan panjang', C: 'Kuliah' };
   const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + PATHS[name] + '</svg>';
@@ -517,8 +597,6 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     state.sections = new Set(sectionsWithForms().map(s => s.id));
     state.count = Math.min(1, maxPaket());
     const practice = manifest.practice.length;
-    $('bank-summary').textContent = sectionsWithForms().map(s => manifest.forms[s.id].length + ' ' + s.short).join(', ') +
-      (practice ? ', ' + practice + ' set latihan' : '') + '.';
     $('practice-count').textContent = practice;
     $('page-latihan').hidden = !practice;
     if (CONFIG.plain) {
@@ -531,6 +609,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     setCollapsed(collapsed, false);
     paintThemeButtons();
     render();
+    if (!CONFIG.plain) $('page-heading').focus({ preventScroll: true });
   }
 
   // ---------- Seed: urutan bentuk per section ----------
@@ -555,8 +634,8 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     return order;
   }
   const chosenSections = () => manifest.sections.filter(s => state.sections.has(s.id));
-  function maxPaket() {
-    const sizes = chosenSections().map(s => manifest.forms[s.id].length);
+  function maxPaket(sections = chosenSections()) {
+    const sizes = sections.map(s => manifest.forms[s.id].length);
     return sizes.length ? Math.min(...sizes) : 0;
   }
   async function loadBody(entry) {
@@ -564,54 +643,76 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     return bodies.get(entry.id);
   }
   async function generate() {
+    if (generating) return;
     const seed = state.seed.trim();
-    const message = $('gen-msg');
-    message.hidden = true;
-    const fail = text => { message.textContent = text; message.hidden = false; };
+    const sections = chosenSections(), count = state.count, limit = maxPaket(sections);
+    const fail = text => {
+      const message = $('gen-msg');
+      if (!message) return showError(text);
+      message.textContent = text;
+      message.hidden = false;
+    };
+    $('gen-msg').hidden = true;
     if (!seed) return fail('Isi seed dulu.');
-    if (!state.sections.size) return fail('Pilih minimal satu section.');
-    if (state.count > maxPaket()) return fail('Bank saat ini hanya cukup untuk ' + maxPaket() + ' paket dengan section ini.');
+    if (!limit) return fail('Pilih minimal satu section yang tersedia.');
+    if (!count || count > limit) return fail('Bank saat ini cukup untuk maksimal ' + limit + ' paket dengan section ini.');
     const button = $('gen-btn');
+    generating = true;
     button.disabled = true;
     setLabel(button, 'Menyusun...');
+    const pakets = [];
     try {
-      const orders = {};
-      chosenSections().forEach(s => { orders[s.id] = shuffled(manifest.forms[s.id].length, seed + ':' + s.id); });
-      const pakets = [];
-      for (let k = 0; k < state.count; k++) {
+      const orders = sections.map(s => shuffled(manifest.forms[s.id].length, seed + ':' + s.id).map(i => manifest.forms[s.id][i]));
+      const sectionIds = sections.map(s => s.id).join();
+      for (let k = 0; k < count; k++) {
         const forms = [];
-        for (const s of chosenSections()) {
-          const entry = manifest.forms[s.id][orders[s.id][k]];
+        for (const order of orders) {
+          const entry = order[k];
           forms.push({ entry, body: await loadBody(entry) });
         }
-        pakets.push({ key: seed + ':' + chosenSections().map(s => s.id).join() + ':P' + (k + 1), no: k + 1, title: 'Paket ' + (k + 1), seed, slug: 'Tryout_' + seed.replace(/[^\w-]+/g, '_') + '_P' + (k + 1), forms });
+        pakets.push({ key: seed + ':' + sectionIds + ':P' + (k + 1), no: k + 1, title: 'Paket ' + (k + 1), seed, slug: 'Tryout_' + seed.replace(/[^\w-]+/g, '_') + '_P' + (k + 1), forms });
       }
-      state.run = { seed, pakets };
-      state.paketIndex = 0;
-      state.filter = 'all';
-      state.reader.index = 0;
-      render();
-      // Di layar sempit hasilnya ada di bawah formulir, jadi langsung tunjukkan.
-      if (window.matchMedia('(max-width: 1380px)').matches) document.querySelector('.col-result').scrollIntoView({ block: 'start' });
     } catch (e) {
       fail('Gagal menyusun tryout. Coba lagi, atau muat ulang halaman.');
+      return;
     } finally {
+      generating = false;
       const again = $('gen-btn');
-      if (again) { again.disabled = false; setLabel(again, 'Generate paket'); }
+      if (again) { again.disabled = !maxPaket(); setLabel(again, 'Susun paket'); }
+    }
+    state.run = { seed, pakets };
+    state.paketIndex = 0;
+    if (state.page === 'tryout' || state.page === 'hasil') {
+      state.view = 'desk';
+      state.filter = 'all';
+      state.reader.index = 0;
+      if (state.page === 'tryout') goToPage('hasil'); else render();
+    } else if (state.page === 'dasbor') {
+      render();
     }
   }
   async function openPractice(index) {
     const entry = manifest.practice[index];
-    const body = await loadBody(entry);
-    state.practiceIndex = index;
-    state.practice = { key: entry.id, no: 1, title: entry.title, seed: body.meta.seed, slug: entry.title.replace(/[^\w-]+/g, '_'), forms: [{ entry, body }] };
-    state.filter = 'all';
-    state.reader.index = 0;
-    render();
+    const request = ++practiceRequest;
+    try {
+      const body = await loadBody(entry);
+      if (request !== practiceRequest) return;
+      state.practiceIndex = index;
+      state.practice = { key: entry.id, no: 1, title: entry.title, seed: body.meta.seed, slug: entry.title.replace(/[^\w-]+/g, '_'), forms: [{ entry, body }], isPractice: true };
+      state.filter = 'all';
+      state.reader.index = 0;
+      render();
+    } catch (e) {
+      if (request === practiceRequest) showError('Gagal membuka set latihan. Coba lagi, atau muat ulang halaman.');
+    }
   }
 
   // ---------- Tanda sudah diinput, per browser ----------
-  const current = () => (state.page === 'tryout' ? (state.run ? state.run.pakets[state.paketIndex] : null) : state.practice);
+  function current() {
+    if (state.page === 'hasil') return state.run?.pakets[state.paketIndex];
+    if (state.page === 'latihan') return state.practice;
+    return null;
+  }
   const listeningOf = p => p.forms.find(f => f.body.section.id === 'listening');
   const doneKey = form => 'toefl-input:' + form.entry.id;
   function loadDone(form) {
@@ -657,26 +758,115 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     return '<button type="button" class="' + cls + ' wrap-text" data-save-pack="' + kind + '" data-label="' + esc(label) + '" data-done-label="' + esc(doneLabel) + '">' +
       icon(saved.has(k) ? 'check' : iconName) + '<span class="label">' + esc(saved.has(k) ? doneLabel : label) + '</span></button>';
   };
+  const tileIcon = name => '<span class="tile-icon">' + icon(name) + '</span>';
+  const newTryoutButton = '<button type="button" class="primary-button" data-page="tryout">' + icon('plus') + 'Buat tryout</button>';
+  const sectionItems = s => s.items ?? manifest.forms[s.id][0]?.count ?? 0;
+  const sectionFormat = s => number(sectionItems(s)) + ' soal' + (s.minutes ? ' · ' + s.minutes + ' menit' : '');
+
+  function dashboardHtml() {
+    const sections = manifest.sections;
+    const forms = sections.flatMap(s => manifest.forms[s.id]);
+    const listening = manifest.forms.listening;
+    const listeningItems = itemCount(listening);
+    const audioReady = listening.every(f => Number.isInteger(f.audioCount))
+      ? listening.reduce((sum, f) => sum + f.audioCount, 0) : null;
+    const metrics = [
+      ['package', 'Tryout 3 section', maxPaket(sections), 'Kapasitas paket tanpa bentuk berulang'],
+      ['grid', 'Soal di bank tryout', itemCount(forms), forms.length + ' bentuk'],
+      ['headphones', 'Audio Listening', audioReady, audioReady === null ? 'Jumlah audio belum tercatat' : 'Dari ' + number(listeningItems) + ' soal Listening'],
+      ['book', 'Set latihan', manifest.practice.length, number(itemCount(manifest.practice)) + ' soal latihan'],
+    ].map(([iconName, label, value, note]) => '<div class="panel metric"><dt>' + label + tileIcon(iconName) +
+      '</dt><dd><strong>' + (value === null ? '—' : number(value)) + '</strong><p>' + note + '</p></dd></div>').join('');
+    const rows = sections.map(s => {
+      const stock = manifest.forms[s.id], info = SECTION_INFO[s.id];
+      const status = stock.length ? '<span class="availability">' + icon('check') + 'Tersedia</span>'
+        : '<span class="availability warn">Belum tersedia</span>';
+      const readiness = s.id === 'listening' && listeningItems ? audioReadinessHtml(audioReady, listeningItems) : status;
+      return '<tr><th scope="row"><div class="stock-section">' + tileIcon(info.icon) + '<div>' + esc(s.label) + '<small>' + info.detail + '</small></div></div></th>' +
+        '<td class="num"><strong>' + number(sectionItems(s)) + ' soal</strong>' + (s.minutes ? '<small>' + s.minutes + ' menit</small>' : '') + '</td>' +
+        '<td class="num"><strong>' + stock.length + ' bentuk</strong><small>' + number(itemCount(stock)) + ' soal</small>' +
+        '<div class="stock-compact">' + readiness + '</div></td><td class="stock-readiness">' + readiness + '</td></tr>';
+    }).join('');
+    const minutes = sections.reduce((sum, s) => sum + (s.minutes || 0), 0);
+    const items = sections.reduce((sum, s) => sum + sectionItems(s), 0);
+    const format = minutes ? '<p class="stock-format">' + items + ' soal · ' + minutes + ' menit per tryout</p>' : '';
+    return '<div class="dashboard"><dl class="dashboard-metrics">' + metrics + '</dl>' +
+      '<section class="panel stock-panel"><div class="stock-head"><h2 id="stock-heading">Kesiapan per section</h2>' + format + '</div>' +
+      '<table class="stock-table" aria-labelledby="stock-heading"><thead><tr><th scope="col">Section</th><th scope="col">Format ITP</th>' +
+      '<th scope="col">Stok tryout</th><th class="stock-readiness" scope="col">Kesiapan</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<div class="dashboard-bottom">' + lastBatchHtml() + practiceSummaryHtml() + '</div></div>';
+  }
+  function audioReadinessHtml(ready, total) {
+    if (ready === null) return '<span class="small muted">Cek di hasil paket</span>';
+    const partial = ready < total ? ' warn' : '';
+    return '<div class="audio-meter' + partial + '"><span class="availability num' + partial + '">' +
+      number(ready) + '/' + number(total) + ' audio</span><span class="meter" aria-hidden="true"><span style="width:' +
+      Math.min(100, ready / total * 100) + '%"></span></span></div>';
+  }
+  function lastBatchHtml() {
+    const heading = '<section class="panel"><h2>Batch terakhir</h2>';
+    if (!state.run) return heading + '<p class="help">Paket yang disusun dalam sesi ini akan muncul di sini.</p></section>';
+    const { seed, pakets } = state.run;
+    const forms = pakets.flatMap(p => p.forms);
+    const listening = forms.filter(f => f.body.section.id === 'listening');
+    let total = 0, done = 0;
+    listening.forEach(f => {
+      const checked = loadDone(f);
+      total += f.body.audio.length;
+      done += f.body.audio.filter(a => checked.has(a.no)).length;
+    });
+    const progress = total ? '<div class="batch-progress"><p class="help num"><strong>' + done + '/' + total +
+      '</strong> audio sudah diinput di browser ini</p><span class="meter" aria-hidden="true"><span style="width:' + (done / total * 100) + '%"></span></span></div>' : '';
+    return heading + '<p class="small muted">Seed <strong>' + esc(seed) + '</strong> · ' + pakets.length + ' paket · ' +
+      number(itemCount(forms.map(f => f.entry))) + ' soal</p>' + progress + '<div class="panel-foot">' +
+      '<button type="button" class="secondary-button sm" data-page="hasil">Buka hasil paket' + icon('chevronRight') + '</button></div></section>';
+  }
+  function practiceSummaryHtml() {
+    const [first, ...others] = manifest.practice;
+    const heading = '<section class="panel"><h2>Latihan per bagian</h2>';
+    if (!first) return heading + '<p class="help">Belum ada set latihan di bank.</p></section>';
+    return heading + '<p class="small"><strong>' + esc(first.title) + '</strong>' +
+      (others.length ? '<span class="muted"> · ' + others.length + ' set lainnya</span>' : '') + '</p>' +
+      '<div class="panel-foot"><button type="button" class="secondary-button sm" data-page="latihan">Lihat set latihan' + icon('chevronRight') + '</button></div></section>';
+  }
+  function goToPage(page) {
+    if (state.page === page) return;
+    if (state.page === 'latihan') practiceRequest++;
+    state.page = page;
+    state.filter = 'all';
+    state.reader.index = 0;
+    showError('');
+    render();
+    window.scrollTo(0, 0);
+    $('page-heading').focus({ preventScroll: true });
+  }
   function render() {
     stopAudio(false);
-    ['tryout', 'latihan'].forEach(page => {
+    Object.keys(PAGES).forEach(page => {
       const nav = $('page-' + page), active = state.page === page;
       nav.classList.toggle('active', active);
       if (active) nav.setAttribute('aria-current', 'page'); else nav.removeAttribute('aria-current');
     });
     const p = current();
     renderTopbar(p);
-    const tryout = state.page === 'tryout';
-    $('page-heading').textContent = tryout ? 'Buat tryout' : 'Set latihan';
-    $('page-lede').textContent = tryout
-      ? 'Susun paket dari bank soal. Seed yang sama selalu menghasilkan susunan yang sama, jadi paket bisa dibuat ulang kapan saja.'
-      : 'Set latihan berdiri sendiri dan tidak ikut kombinasi seed.';
-    const control = tryout ? formHtml() : practiceHtml();
-    const empty = tryout
-      ? emptyHtml('grid', 'Belum ada paket', 'Isi seed, pilih jumlah paket dan section, lalu klik Generate paket.')
-      : emptyHtml('headphones', 'Belum ada set yang dibuka', 'Pilih salah satu set latihan untuk melihat dokumen dan audionya.');
+    const page = PAGES[state.page];
+    $('page-heading').textContent = page.heading || page.label;
+    $('page-lede').textContent = page.lede;
+    $('page-actions').innerHTML = state.page === 'dasbor' || (state.page === 'hasil' && p) ? newTryoutButton : '';
     const oldList = $('reader-list'), listTop = oldList ? oldList.scrollTop : 0;
-    $('content').innerHTML = '<div class="workspace"><div class="col-control">' + control + '</div><div class="col-result">' + (p ? resultHtml(p) : empty) + '</div></div>';
+    let content;
+    switch (state.page) {
+      case 'dasbor': content = dashboardHtml(); break;
+      case 'tryout': content = formHtml(); break;
+      case 'hasil':
+        content = '<div class="col-result">' + (p ? resultHtml(p) : emptyHtml('package', 'Belum ada paket', 'Susun tryout untuk mulai meninjau dan mengunduh soal.', newTryoutButton)) + '</div>';
+        break;
+      case 'latihan':
+        content = '<div class="practice-layout">' + practiceHtml() + '<div class="col-result">' +
+          (p ? resultHtml(p) : emptyHtml('headphones', 'Belum ada set yang dibuka', 'Pilih salah satu set latihan untuk melihat soal dan audionya.')) + '</div></div>';
+        break;
+    }
+    $('content').innerHTML = content;
     renderList();
     const list = $('reader-list');
     if (list) {
@@ -761,13 +951,13 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   async function readerAudio(no) {
     const entry = audioEntries(current()).find(a => a.no === no);
     if (!entry) return;
+    const slot = $('reader-audio');
     showError('');
     try {
-      if (!audioUrls.has(entry.file)) audioUrls.set(entry.file, URL.createObjectURL(new Blob([await readBin(entry.file)], { type: 'audio/mpeg' })));
-      const slot = $('reader-audio');
-      if (slot) slot.innerHTML = '<audio controls autoplay src="' + audioUrls.get(entry.file) + '"></audio><span class="q-note">' + esc(entry.name) + '</span>';
+      const url = await getAudioUrl(entry);
+      if (slot.isConnected) slot.innerHTML = '<audio controls autoplay src="' + url + '"></audio><span class="q-note">' + esc(entry.name) + '</span>';
     } catch (e) {
-      showError('Gagal memutar ' + entry.name + '.');
+      if (slot.isConnected) showError('Gagal memutar ' + entry.name + '.');
     }
   }
   function goToQuestion(index) {
@@ -775,67 +965,84 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     render();
   }
   function renderTopbar(p) {
-    const page = state.page === 'tryout' ? 'Buat tryout' : 'Set latihan';
+    const page = PAGES[state.page].label;
+    const many = state.page === 'hasil' && state.run?.pakets.length > 1;
     let detail = '';
-    if (p && state.page === 'tryout') detail = p.title + ' · seed ' + p.seed;
+    if (p && !p.isPractice) detail = (many ? '' : p.title + ' · ') + 'seed ' + p.seed;
     else if (p) detail = p.title;
     $('breadcrumb').innerHTML = '<span>TOEFL Academy</span><span class="sep">/</span><span class="' + (detail ? '' : 'current') + '">' + page + '</span>' +
       (detail ? '<span class="sep">/</span><span class="current detail">' + esc(detail) + '</span>' : '');
-    const many = state.page === 'tryout' && state.run && state.run.pakets.length > 1;
     $('topbar-package').hidden = !many;
     if (many) $('paket-select').innerHTML = state.run.pakets.map((x, i) => '<option value="' + i + '"' + (i === state.paketIndex ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('');
-    $('save-status').hidden = !(p && listeningOf(p));
+    $('topbar-items').hidden = !p;
+    $('topbar-items').textContent = p ? number(itemCount(p.forms.map(f => f.entry))) + ' soal' : '';
+    $('save-status').hidden = !(p && state.view === 'desk' && audioEntries(p).length);
   }
-  const emptyHtml = (iconName, title, text) => '<div class="empty-state"><div class="empty-icon">' + icon(iconName) + '</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
-  function countOptions() {
-    return Array.from({ length: maxPaket() }, (_, i) => '<option value="' + (i + 1) + '"' + (i + 1 === state.count ? ' selected' : '') + '>' + (i + 1) + ' paket</option>').join('');
+  const emptyHtml = (iconName, title, text, action = '') => '<div class="empty-state"><div class="empty-icon">' + icon(iconName) + '</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + action + '</div>';
+  function countOptions(limit) {
+    if (!limit) return '<option>—</option>';
+    return Array.from({ length: limit }, (_, i) => '<option value="' + (i + 1) + '"' + (i + 1 === state.count ? ' selected' : '') + '>' + (i + 1) + ' paket</option>').join('');
+  }
+  function selectionSummaryHtml() {
+    const sections = chosenSections();
+    if (!sections.length) return '<p class="help">Pilih minimal satu section yang tersedia.</p>';
+    const rows = sections.map(s => '<div><dt>' + esc(s.short) + '</dt><dd>' + sectionFormat(s) + '</dd></div>').join('');
+    const items = sections.reduce((sum, s) => sum + sectionItems(s), 0);
+    const minutes = sections.reduce((sum, s) => sum + (s.minutes || 0), 0);
+    return '<dl>' + rows + '</dl><div><strong>' + number(items) + ' soal' + (minutes ? ' · ' + minutes + ' menit' : '') +
+      ' per paket</strong><p class="help">' + state.count + ' paket dipilih. Stok cukup untuk maksimal ' + maxPaket(sections) + ' paket.</p></div>';
   }
   function formHtml() {
-    const cards = sectionsWithForms().map(s => {
+    const cards = manifest.sections.map(s => {
       const forms = manifest.forms[s.id];
-      return '<label class="mode-card"><input type="checkbox" data-section="' + s.id + '"' + (state.sections.has(s.id) ? ' checked' : '') + '>' +
-        '<strong>' + esc(s.short) + '</strong><span>' + forms[0].count + ' soal · ' + forms.length + ' bentuk</span></label>';
+      const status = forms.length ? forms.length + ' bentuk tersedia' : 'Belum tersedia';
+      return '<label class="mode-card"><input type="checkbox" data-section="' + s.id + '"' + (state.sections.has(s.id) ? ' checked' : '') +
+        (forms.length ? '' : ' disabled') + '>' + tileIcon(SECTION_INFO[s.id].icon) + '<strong>' + esc(s.short) + '</strong><small>' + status + '</small></label>';
     }).join('');
-    return '<section class="panel"><div class="section-heading"><span class="step-dot">1</span><div><h2>Atur paket</h2><p>Ganti seed untuk kombinasi lain.</p></div></div>' +
+    const limit = maxPaket();
+    return '<div class="build-layout"><section class="panel"><h2>Pengaturan paket</h2>' +
       '<form class="gen-form" id="gen-form"><div class="gen-grid">' +
-      '<label class="field" for="seed">Seed<span class="seed-row"><input id="seed" type="text" inputmode="numeric" value="' + esc(state.seed) + '" autocomplete="off">' +
-      '<button type="button" class="secondary-button" id="seed-random">' + icon('shuffle') + '<span class="label">Acak</span></button></span></label>' +
-      '<label class="field" for="count">Jumlah paket<select id="count"' + (maxPaket() ? '' : ' disabled') + '>' + countOptions() + '</select></label>' +
-      '<div class="field span-all" role="group" aria-labelledby="sections-label"><span class="legend" id="sections-label">Section</span><div class="mode-grid">' + cards + '</div></div></div>' +
+      '<div class="field"><label for="seed">Seed</label><div class="seed-row"><input id="seed" type="text" inputmode="numeric" value="' + esc(state.seed) + '" autocomplete="off">' +
+      '<button type="button" class="secondary-button" id="seed-random">' + icon('shuffle') + 'Acak</button></div></div>' +
+      '<label class="field" for="count">Jumlah paket<select id="count"' + (limit ? '' : ' disabled') + '>' + countOptions(limit) + '</select></label></div>' +
+      '<fieldset class="field"><legend>Section</legend><div class="mode-grid">' + cards + '</div></fieldset>' +
       '<p class="error-message" id="gen-msg" role="alert" hidden></p>' +
-      '<button type="submit" class="primary-button full-width" id="gen-btn"><span class="label">Generate paket</span></button></form>' +
-      '<p class="help">Satu generate paling banyak sejumlah bentuk tersedikit di section terpilih, supaya soal antarpaket tidak berulang. Soal baru hanya bertambah kalau bank ditambah.</p></section>';
+      '<p class="help">Seed yang sama menghasilkan susunan yang sama selama pilihan section dan isi bank tetap sama.</p>' +
+      '<div class="panel-foot"><button type="submit" class="primary-button" id="gen-btn"' + (!limit || generating ? ' disabled' : '') + '>' + icon('package') +
+      '<span class="label">' + (generating ? 'Menyusun...' : 'Susun paket') + '</span></button></div></form></section>' +
+      '<section class="panel"><div><h2>Ringkasan tryout</h2><p class="panel-copy">Acuan format TOEFL ITP</p></div>' +
+      '<div class="selection-summary" id="selection-summary" role="status">' + selectionSummaryHtml() + '</div></section></div>';
   }
   function practiceHtml() {
     const rows = manifest.practice.map((e, i) => '<button type="button" class="set-card" data-practice="' + i + '" aria-pressed="' + (i === state.practiceIndex) + '">' +
       '<strong>' + esc(e.title) + '</strong><span>' + e.count + ' soal' + (i === state.practiceIndex ? ' · sedang dibuka' : '') + '</span></button>').join('');
-    return '<section class="panel"><div class="section-heading"><span class="step-dot">1</span><div><h2>Pilih set</h2><p>' + manifest.practice.length + ' set tersedia.</p></div></div>' + rows + '</section>';
+    return '<section class="panel"><h2>Pilih set</h2>' + rows + '</section>';
   }
   function deskHtml(p) {
     const listening = listeningOf(p);
-    const isTryout = state.page === 'tryout';
-    const eyebrow = isTryout ? 'Paket ' + p.no + ' dari ' + state.run.pakets.length + ' · seed ' + p.seed : 'Set latihan';
+    const audio = audioEntries(p);
+    const eyebrow = p.isPractice ? 'Set latihan' : 'Paket ' + p.no + ' dari ' + state.run.pakets.length + ' · seed ' + p.seed;
     const sources = p.forms.map(f => f.entry.label || f.entry.source).join(', ');
     const stats = '<div class="stats">' + p.forms.map(f => '<div><strong>' + f.entry.count + '</strong><span>' + esc(shortOf(f.body.section.id)) + '</span></div>').join('') + '</div>';
-    const progress = listening
-      ? '<div class="progress-row"><span class="count" id="done-count"></span><span class="muted small">dari ' + listening.body.audio.length + ' audio sudah diinput</span></div><span class="meter" id="done-meter" role="img"><span></span></span>'
-      : '';
+    const progress = audio.length
+      ? '<div class="progress-row"><span class="count" id="done-count"></span><span class="muted small">dari ' + audio.length + ' audio sudah diinput</span></div><span class="meter" id="done-meter" role="img"><span></span></span>'
+      : listening ? '<p class="help">Audio Listening belum tersedia untuk paket ini.</p>' : '';
     const docs = p.forms.map((f, i) => {
       const buttons = (f.body.doc.word ? fileButton('doc:' + i + ':word', 'Word', 'Word', 'secondary-button sm', 'file', 'Unduh Word ' + f.body.doc.label) : '') +
         (f.body.doc.excel ? fileButton('doc:' + i + ':excel', 'Excel', 'Excel', 'secondary-button sm', 'sheet', 'Unduh Excel ' + f.body.doc.label) : '');
       return '<div class="doc"><span class="doc-name"><span class="tag">' + esc(shortOf(f.body.section.id)) + '</span>' + esc(f.body.doc.label) + '</span><span class="doc-btns">' + buttons + '</span></div>';
     }).join('');
-    const whole = totalSize(docEntries(p)) + totalSize(audioEntries(p));
+    const whole = totalSize(docEntries(p)) + totalSize(audio);
     const info = '<div class="col-info"><section class="panel"><div><span class="eyebrow">' + esc(eyebrow) + '</span><h2 style="font-size:20px;margin-top:6px">' + esc(p.title) + '</h2>' +
       '<p class="small muted" style="margin-top:4px">Disusun dari ' + esc(sources) + '</p></div>' + stats + progress + '</section>' +
       '<section class="panel"><h3>Unduh sekaligus</h3><div class="stack-btns">' +
       packButton('zip', 'Paket lengkap (' + size(whole) + ')', 'Paket lengkap terunduh', 'primary-button', 'package') +
-      (listening ? packButton('audio', 'Semua audio (' + size(totalSize(audioEntries(p))) + ')', 'Semua audio terunduh', 'secondary-button', 'music') : '') +
+      (audio.length ? packButton('audio', 'Semua audio (' + size(totalSize(audio)) + ')', 'Semua audio terunduh', 'secondary-button', 'music') : '') +
       packButton('html', 'File HTML tryout', 'File HTML terunduh', 'secondary-button', 'code') +
-      '</div><p class="help">Paket lengkap berisi Word, Excel, audio, dan petunjuk input. File HTML bisa dikerjakan peserta dan ditinjau tanpa internet.</p></section>' +
+      '</div><p class="help">Paket lengkap berisi dokumen SiAdu' + (audio.length ? ', audio, dan' : ' dan') + ' petunjuk input. File HTML bisa dibuka tanpa internet.</p></section>' +
       '<section class="panel"><h3>Dokumen soal</h3>' + docs + '</section></div>';
-    if (!listening) return '<div class="desk single">' + info + '</div>';
-    return '<div class="desk">' + info + '<section class="work"><div class="work-head"><div class="work-title"><h2>Audio Listening</h2><span class="small muted">' + listening.body.audio.length + ' file</span></div>' +
+    if (!audio.length) return '<div class="desk single">' + info + '</div>';
+    return '<div class="desk">' + info + '<section class="work"><div class="work-head"><div class="work-title"><h2>Audio Listening</h2><span class="small muted">' + audio.length + ' file</span></div>' +
       '<p class="help">Nomor sama dengan nomor soal di file Word. Di Part B dan C, percakapan atau kuliah hanya ada di audio soal pertama tiap kelompok. Awalan nama audio mengikuti sumbernya di bank, jadi bisa berbeda dari nomor paket. Cocokkan dengan baris File audio di Word.</p>' +
       '<div class="chips" role="group" aria-label="Saring audio" id="filters"></div></div>' +
       '<div class="list" id="audio-list" tabindex="0" aria-label="Daftar audio"></div>' +
@@ -972,7 +1179,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     const files = {}, audioData = {};
     docs.forEach((e, i) => { files[docName(p, e)] = toBase64(bytes[i]); });
     audio.forEach((e, i) => { audioData[e.name] = toBase64(bytes[docs.length + i]); });
-    const isPractice = state.page !== 'tryout';
+    const isPractice = p.isPractice;
     const meta = p.forms[0].body.meta;
     const title = isPractice ? p.title : 'Tryout TOEFL ITP · ' + p.title;
     const data = {
@@ -1022,22 +1229,32 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     }, names[kind]);
   }
   function stopAudio(redraw = true) {
+    playbackRequest++;
     if (player) player.pause();
+    $('reader-audio')?.querySelector('audio')?.pause();
     player = null;
     const had = playingNo !== null;
     playingNo = null;
     if ($('player')) $('player').hidden = true;
     if (had && redraw) renderList();
   }
+  async function getAudioUrl(entry) {
+    if (!audioUrls.has(entry.file)) {
+      const bytes = await readBin(entry.file);
+      if (!audioUrls.has(entry.file)) audioUrls.set(entry.file, URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })));
+    }
+    return audioUrls.get(entry.file);
+  }
   async function play(entry) {
     const same = playingNo === entry.no;
     stopAudio();
     if (same) return;
+    const request = playbackRequest;
     showError('');
     try {
-      if (!audioUrls.has(entry.file)) audioUrls.set(entry.file, URL.createObjectURL(new Blob([await readBin(entry.file)], { type: 'audio/mpeg' })));
-      const audio = new Audio(audioUrls.get(entry.file));
-      stopAudio();
+      const url = await getAudioUrl(entry);
+      if (request !== playbackRequest) return;
+      const audio = new Audio(url);
       player = audio;
       playingNo = entry.no;
       $('player').hidden = false;
@@ -1053,6 +1270,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       renderList();
       await audio.play();
     } catch (e) {
+      if (request !== playbackRequest) return;
       stopAudio();
       showError('Gagal memutar ' + entry.name + '.');
     }
@@ -1072,13 +1290,13 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     else if (data.q) goToQuestion(Number(data.q));
     else if (data.step) goToQuestion(state.reader.index + Number(data.step));
     else if (data.readerAudio) readerAudio(Number(data.readerAudio));
-    else if (data.page) { state.page = data.page; state.filter = 'all'; render(); }
+    else if (data.page) goToPage(data.page);
     else if (data.saveFile) saveFile(button);
     else if (data.savePack) savePack(button);
     else if (data.play) play(entryFor('audio:' + data.play));
     else if ('stop' in data) stopAudio();
     else if (data.filter) { state.filter = data.filter; renderList(); }
-    else if (data.practice) openPractice(Number(data.practice)).catch(() => showError('Gagal membuka set latihan. Coba lagi, atau muat ulang halaman.'));
+    else if (data.practice) openPractice(Number(data.practice));
   });
   document.addEventListener('change', event => {
     const input = event.target;
@@ -1089,12 +1307,17 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       renderList();
     } else if (input.dataset.section) {
       if (input.checked) state.sections.add(input.dataset.section); else state.sections.delete(input.dataset.section);
-      state.count = Math.max(1, Math.min(state.count, maxPaket()));
+      const limit = maxPaket();
+      state.count = limit ? Math.max(1, Math.min(state.count, limit)) : 0;
       const select = $('count');
-      select.disabled = !maxPaket();
-      select.innerHTML = countOptions();
-    } else if (input.id === 'count') state.count = Number(input.value);
-    else if (input.id === 'seed') state.seed = input.value;
+      select.disabled = !limit;
+      select.innerHTML = countOptions(limit);
+      $('gen-btn').disabled = !limit || generating;
+      $('selection-summary').innerHTML = selectionSummaryHtml();
+    } else if (input.id === 'count') {
+      state.count = Number(input.value);
+      $('selection-summary').innerHTML = selectionSummaryHtml();
+    } else if (input.id === 'seed') state.seed = input.value;
     else if (input.id === 'paket-select') { state.paketIndex = Number(input.value); state.filter = 'all'; state.reader.index = 0; render(); }
   });
   document.addEventListener('input', event => { if (event.target.id === 'seed') state.seed = event.target.value; });

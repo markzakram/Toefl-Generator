@@ -102,15 +102,19 @@ Baris `Category`, `Lesson`, dan `Chapter` di Word masih usulan generator dan per
 
 ## Website generator
 
-Tim mengisi seed, jumlah paket, dan section, lalu website menyusun tryout dari bank soal. Tidak perlu server, API key,
-atau biaya per generate, karena semua berjalan di browser. Hasilnya bisa diunduh sebagai paket lengkap (ZIP), semua
-audio (ZIP), file HTML tryout, Word, Excel, atau satu mp3. Ada juga daftar kerja audio dengan pemutar, centang "sudah
-diinput", penghitung kemajuan, dan saringan. Centang tersimpan di browser masing-masing, jadi tidak terbagi antaranggota
-tim dan hilang kalau data browser dibersihkan.
+**Dasbor** menampilkan kapasitas tryout tiga section, stok Listening, Structure, dan Reading, serta ketersediaan
+audio. Setelah paket disusun, dasbor menampilkan batch terakhir dalam sesi ini dan progres input audionya.
 
-**Lihat soal.** Setelah generate, hasil punya dua tampilan: Unduh dan audio (meja kerja tim input) dan Lihat soal,
-seperti Hasil paket di SKD Generator. Lihat soal berisi daftar nomor per section, kartu soal dengan audio atau bacaan,
-pilihan Dengan kunci atau Tampilan peserta, serta pembahasan. Tombol J dan K pindah ke soal berikutnya dan sebelumnya.
+**Buat tryout** menyusun paket dari bank soal berdasarkan seed, jumlah paket, dan section yang dipilih. Ringkasan
+menampilkan jumlah soal dan durasi acuan per paket. Penyusunan berjalan di browser.
+
+**Hasil paket** langsung terbuka setelah paket selesai disusun. Di **Unduh dan audio**, tim bisa mengunduh ZIP paket,
+ZIP audio, HTML tryout, Word, Excel, atau MP3 per soal. Daftar audio menyediakan pemutar, saringan, dan centang
+"sudah diinput" yang disimpan di browser masing-masing. Di **Lihat soal**, tim bisa membuka audio atau bacaan,
+melihat pembahasan, dan mengganti antara Dengan kunci dan Tampilan peserta. Tombol J dan K memindahkan soal.
+
+**Set latihan** memberi akses ke paket latihan per bagian, misalnya Listening Part C.
+
 Tombol bulan/matahari di kanan atas mengganti mode terang atau gelap, dan Ciutkan menu di bawah sidebar menyempitkan
 menu menjadi ikon. Kedua pilihan itu tersimpan di browser masing-masing. File HTML tryout punya tombol tema yang sama.
 
