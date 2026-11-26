@@ -126,7 +126,7 @@ def test_placeholder_terganti_dan_json_terbaca(batch_dir):
 
 def test_isi_soal_tidak_bisa_menutup_tag_script(batch_dir):
     html = build_review_html(batch_dir)[0].read_text(encoding="utf-8")
-    assert html.count("</script>") == 4  # qc-data, qc-audio, qc-files, kode halaman
+    assert html.count("</script>") == 5  # tema di head, qc-data, qc-audio, qc-files, kode halaman
     data = _embedded(html, "qc-data")
     assert next(it for it in data["items"] if it["id"] == "reading-2")["stem"] == "The word </script> means?"
 

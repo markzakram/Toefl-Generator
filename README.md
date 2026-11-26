@@ -108,6 +108,12 @@ audio (ZIP), file HTML tryout, Word, Excel, atau satu mp3. Ada juga daftar kerja
 diinput", penghitung kemajuan, dan saringan. Centang tersimpan di browser masing-masing, jadi tidak terbagi antaranggota
 tim dan hilang kalau data browser dibersihkan.
 
+**Lihat soal.** Setelah generate, hasil punya dua tampilan: Unduh dan audio (meja kerja tim input) dan Lihat soal,
+seperti Hasil paket di SKD Generator. Lihat soal berisi daftar nomor per section, kartu soal dengan audio atau bacaan,
+pilihan Dengan kunci atau Tampilan peserta, serta pembahasan. Tombol J dan K pindah ke soal berikutnya dan sebelumnya.
+Tombol bulan/matahari di kanan atas mengganti mode terang atau gelap, dan Ciutkan menu di bawah sidebar menyempitkan
+menu menjadi ikon. Kedua pilihan itu tersimpan di browser masing-masing. File HTML tryout punya tombol tema yang sama.
+
 **Cara kerja bank.** Setiap section dari setiap paket di batch menjadi satu "bentuk", misalnya `Listening 2`. Seed memilih
 kombinasi bentuk, dan seed yang sama selalu menghasilkan susunan yang sama selama isi bank tidak berubah. Ganti seed
 hanya mengubah kombinasi. Soal baru hanya bertambah kalau bank ditambah. Satu generate paling banyak sejumlah bentuk

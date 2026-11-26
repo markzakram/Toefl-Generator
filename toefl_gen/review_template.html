@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>__TITLE__</title>
+<script>
+// Pilihan tema diterapkan sebelum halaman digambar. Tanpa pilihan, tema mengikuti sistem.
+try { var t = localStorage.getItem('toefl-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
 <style>
 /* Gaya sama dengan website generator: tata letak SKD Generator, warna logo TOEFL Academy (navy #262364, merah #ED2B2D).
    Tim Input: unduhan di kiri, daftar kerja audio di kanan. Peserta: soal di kiri, lembar jawaban di kanan.
@@ -97,6 +101,9 @@ main.wrap { padding-block: 24px 72px; display: grid; gap: 18px; }
 .bar-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .who { display: flex; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .who input { width: 10rem; min-height: 36px; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border: 1px solid var(--line); border-radius: 9px; background: var(--sheet); color: var(--ink-2); padding: 0; }
+.icon-button:hover { background: var(--pale); color: var(--navy); }
+.icon-button .icon { width: 18px; height: 18px; }
 .modes { display: inline-flex; gap: 2px; padding: 3px; background: var(--pale); border: 1px solid var(--line); border-radius: 10px; }
 .modes button { border: 0; background: transparent; border-radius: 7px; min-height: 32px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .modes button:hover { color: var(--navy); }
@@ -309,6 +316,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
         <button type="button" id="mode-peserta" data-act="mode" data-mode="peserta" aria-pressed="false">Peserta</button>
         <button type="button" id="mode-peninjau" data-act="mode" data-mode="peninjau" aria-pressed="false">Peninjau</button>
       </div>
+      <button type="button" class="icon-button" id="theme-btn" aria-label="Ganti mode terang atau gelap"></button>
     </div>
   </div>
 </header>
@@ -373,6 +381,8 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
     play: '<path d="M6 3v18l14-9Z"/>',
     stop: '<rect width="14" height="14" x="5" y="5" rx="2"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   };
   const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + PATHS[name] + '</svg>';
   const SECTION_SHORT = { listening: 'Listening', structure: 'Structure', reading: 'Reading' };
@@ -1222,6 +1232,27 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
       if (at.elapsed % 10 === 0) save();
     }
   }, 1000);
+
+  // Mode terang/gelap: pilihan disimpan di browser, tanpa pilihan mengikuti sistem (sama dengan website).
+  const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const isDark = () => {
+    const chosen = document.documentElement.getAttribute('data-theme');
+    return chosen ? chosen === 'dark' : !!(darkQuery && darkQuery.matches);
+  };
+  function paintThemeButton() {
+    const button = document.getElementById('theme-btn'), label = isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+    button.innerHTML = icon(isDark() ? 'sun' : 'moon');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('toefl-theme', next); } catch (e) { /* tetap berlaku sampai file ditutup */ }
+    paintThemeButton();
+  });
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', paintThemeButton);
+  paintThemeButton();
 
   if (location.hash === '#peninjau') view.mode = 'peninjau';
   else if (location.hash === '#peserta') view.mode = 'peserta';
