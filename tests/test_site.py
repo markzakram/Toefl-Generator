@@ -93,7 +93,7 @@ def test_paket_tanpa_audio_tidak_membuat_zip_audio(tmp_path):
 
 def test_kata_sandi_pendek_ditolak(batch_dir, tmp_path):
     with pytest.raises(SiteError, match=PASSWORD_ENV):
-        build_site([batch_dir], tmp_path / "situs", "pendek")
+        build_site([batch_dir], tmp_path / "situs", "12345")
     assert not (tmp_path / "situs").exists()
 
 
@@ -264,7 +264,7 @@ def test_cli_tanpa_sandi_harus_diminta_dengan_jelas(batch_dir, tmp_path, monkeyp
 
 
 def test_perintah_cli_meminta_kata_sandi(batch_dir, tmp_path, monkeypatch):
-    monkeypatch.setenv(PASSWORD_ENV, "pendek")
+    monkeypatch.setenv(PASSWORD_ENV, "12345")
     with pytest.raises(SystemExit, match=PASSWORD_ENV):
         main(["site", "--batch", str(batch_dir), "--out", str(tmp_path / "situs")])
 

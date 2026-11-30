@@ -137,14 +137,18 @@ biaya API dengan `generate --sections structure`. Reading dan Listening memakai 
 
 Isi website dienkripsi dengan kata sandi, jadi aman ditaruh di host statis mana pun, termasuk yang bisa dibuka publik.
 
-1. Isi `SITUS_PASSWORD` di `.env`, minimal 12 karakter. Sebaiknya panjang dan acak, karena file terenkripsi bisa
-   diunduh siapa saja yang tahu alamatnya.
+1. Isi `SITUS_PASSWORD` di `.env`, minimal 6 karakter. Sandi pendek seperti 6 angka hanya menahan pengunjung biasa: file terenkripsi bisa
+   diunduh siapa saja yang tahu alamatnya lalu ditebak di komputer sendiri. Pakai sandi panjang kalau kunci jawaban harus benar-benar aman.
 2. Bangun website ke `output/situs`. `--batch` diulang untuk setiap batch di bank. Setelah selesai, perintah ini langsung
    menjalankan pemeriksaan sebelum deploy:
 
 ```bash
-.venv\Scripts\python -m toefl_gen site --batch output/tryout-3/seed-2028 --batch output/bank/seed-3001 --batch output/bank/seed-3002 --batch output/part-c-120/part-c-2029
+.venv\Scripts\python -m toefl_gen site --batch output/tryout-3/seed-2028 --batch output/tryout-10/seed-2030
 ```
+
+Batch tryout terakhir di daftar `--batch` menjadi Hasil paket bawaan. Set latihan Part C (`output/part-c-120/part-c-2029`)
+sengaja tidak dimasukkan agar website tetap di bawah batas unggah Vercel Hobby (100 MB); tambahkan `--batch`-nya
+kalau memakai Vercel Pro.
 
 3. Coba di komputer sendiri. Halaman harus dibuka lewat server, bukan dengan klik dua kali:
 

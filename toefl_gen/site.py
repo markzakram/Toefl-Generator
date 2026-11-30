@@ -42,7 +42,7 @@ from .word_siadu import write_section_word
 
 TEMPLATE_PATH = Path(__file__).with_name("site_template.html")
 PASSWORD_ENV = "SITUS_PASSWORD"
-MIN_PASSWORD = 12
+MIN_PASSWORD = 6
 ITERATIONS = 600_000
 NONCE_BYTES = 12
 SHORT_LABELS = {"listening": "Listening", "structure": "Structure", "reading": "Reading"}
