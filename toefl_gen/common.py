@@ -39,7 +39,10 @@ def cached_generate(path, system, prompt, schema, validate, get_client, log, lab
     for attempt in range(1, max_attempts + 1):
         log(f"  {label}: membuat (percobaan {attempt})")
         extra = {"effort": effort} if effort else {}
-        data = get_client().generate_json(system, prompt + feedback, schema, **extra)
+        client = get_client()
+        if getattr(client, "accepts_label", False):
+            extra["label"] = label
+        data = client.generate_json(system, prompt + feedback, schema, **extra)
         problems = validate(data)
         if not problems:
             path.parent.mkdir(parents=True, exist_ok=True)

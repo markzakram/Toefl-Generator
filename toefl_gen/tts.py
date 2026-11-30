@@ -17,6 +17,7 @@ SILENT_FRAME = bytes([0xFF, 0xF3, 0x64, 0xC4]) + bytes(140)
 FRAME_MS = 24
 PAUSE_LINE_MS = 600
 PAUSE_NARRATOR_MS = 1000
+PAUSE = "JEDA"  # baris naskah ["JEDA", "12000"] = hening 12 detik, misalnya waktu menjawab
 
 
 class TTSError(Exception):
@@ -60,6 +61,9 @@ class EdgeTTS:
     async def render(self, script, roles):
         out = bytearray()
         for speaker, text in script:
+            if speaker == PAUSE:
+                out += silence(int(text))
+                continue
             voice = self.VOICES["narrator" if speaker == "NARRATOR" else roles[speaker]]
             out += await self.speak(text, voice)
             out += silence(PAUSE_NARRATOR_MS if speaker == "NARRATOR" else PAUSE_LINE_MS)
@@ -72,13 +76,16 @@ def render_items(items, audio_dir, engine, log=print, concurrency=3):
     manifest_path = audio_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     jobs = []
+    queued = set()
     for it in items:
         key = hashlib.sha256(json.dumps([engine.name, it.meta["audio_script"], it.meta["voices"]],
                                         sort_keys=True).encode("utf-8")).hexdigest()[:16]
         path = audio_dir / it.meta["audio_file"]
         it.meta["audio_path"] = str(path)
-        if manifest.get(it.meta["audio_file"]) == key and path.exists() and path.stat().st_size:
+        # Satu file audio bisa dipakai beberapa soal (kelompok Part B dan C); cukup dibuat sekali.
+        if it.meta["audio_file"] in queued or (manifest.get(it.meta["audio_file"]) == key and path.exists() and path.stat().st_size):
             continue
+        queued.add(it.meta["audio_file"])
         jobs.append((it, path, key))
 
     async def run():

@@ -90,9 +90,12 @@ def test_generate_menghasilkan_soal_part_c_yang_lolos_qc(made):
     assert [m for lvl, m in check_part_c_set(items, BP) if lvl == ERROR] == []
     assert [it.number for it in items] == list(range(1, 13))
     assert all(it.part == "C" and it.meta["audio_file"].startswith("P1_L_C_") for it in items)
-    assert items[0].meta["audio_script"][0][1].startswith("Questions 1 through 4.")
+    assert items[0].meta["audio_script"][0][1].startswith("Part C.")
+    assert items[0].meta["audio_script"][1][1].startswith("Questions 1 through 4.")
     assert items[4].meta["audio_script"][0][1].startswith("Questions 5 through 8.")
-    assert len(items[1].meta["audio_script"]) == 1
+    assert items[0].meta["audio_file"] == items[3].meta["audio_file"] == "P1_L_C_001-004.mp3"
+    assert items[1].meta["audio_script"] == items[0].meta["audio_script"]
+    assert sum(1 for spk, _ in items[0].meta["audio_script"] if spk == "JEDA") == 4
     assert [it.meta["group"] for it in items[:5]] == [1, 1, 1, 1, 2]
 
 
@@ -122,11 +125,11 @@ def test_perintah_cli_menyusun_paket_lengkap(tmp_path, monkeypatch):
     batch = out / "part-c-5"
     assert (batch / "P1" / "P1_listening_siadu.docx").exists() and (batch / "P1" / "P1_listening.xlsx").exists()
     with zipfile.ZipFile(batch / "P1_paket_input.zip") as archive:
-        assert sum(n.endswith(".mp3") for n in archive.namelist()) == 16
+        assert sum(n.endswith(".mp3") for n in archive.namelist()) == 4  # satu audio per kuliah
     archive = json.loads((batch / "batch.json").read_text(encoding="utf-8"))
     assert archive["info"]["batch"] == "part-c-5" and len(archive["sections"]["listening"][0]) == 16
     data, audio, files, missing = collect(batch, 1)
-    assert missing == [] and len(audio) == 16 and "P1_listening_siadu.docx" in files
+    assert missing == [] and len(audio) == 4 and "P1_listening_siadu.docx" in files
     assert [s["id"] for s in data["sections"]] == ["listening"]
     assert data["sections"][0]["minutes"] == 11
     assert data["title"] == data["heading"] == "Latihan Part C, 16 soal"

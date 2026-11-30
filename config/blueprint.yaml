@@ -28,9 +28,12 @@ sections:
     # Dikalibrasi dari audio edge-tts: 140 kata = 68 detik (Part B), 194 kata = 83 detik (Part C).
     part_b_words: [120, 220]
     part_c_words: [180, 300]
+    # group: satu file audio untuk satu kelompok 4 soal Part B dan C (petunjuk bagian di kelompok pertama,
+    #        instruksi "Questions 31 through 34...", percakapan/kuliah, lalu 4 pertanyaan dengan jeda menjawab).
     # first: percakapan/kuliah Part B dan C hanya ada di file audio soal pertama tiap kelompok.
     # every: percakapan/kuliah diulang di setiap file soal.
-    audio_mode: first
+    audio_mode: group
+    answer_pause_ms: 12000
   structure:
     lesson_name: Structure and Written Expression
     type: TEXT

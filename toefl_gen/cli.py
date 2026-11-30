@@ -9,6 +9,7 @@ from pathlib import Path
 from .blueprint import LEVELS, ROOT, level_counts, load_blueprint, validate
 from .exporter import write_archive, write_section_workbook, write_summary
 from .families import FORMATS, library_version, load_library, validate_library
+from .antrean import FileClient
 from .common import GenerationError, cache_only, used_topics
 from .env import load_env
 from .listening import generate_listening, generate_part_c_set, plan_listening, plan_part_c_set
@@ -57,7 +58,14 @@ def cmd_generate(args):
             return client
 
     source = cache_only if args.cache_only else get_client
+    queue = FileClient(args.antrean) if args.antrean else None
+    if queue:
+        source = lambda: queue  # noqa: E731
+    if args.nomor and not queue:
+        sys.exit("--nomor hanya dipakai bersama --antrean.")
 
+    if queue:
+        return _fill_queue(args, bp, names, paket, blocked, out, queue)
     try:
         if "listening" in names:
             plan = plan_listening(bp, args.seed, paket, blocked)
@@ -89,7 +97,7 @@ def cmd_generate(args):
         "paket": paket,
         "sections": ",".join(sections),
         "versi_pustaka": library_version(),
-        "model": args.model if client else "-",
+        "model": args.model if client or str(args.model).startswith("Claude Code") else "-",
         "audio": "-" if args.no_audio or "listening" not in sections else EdgeTTS.name,
         "biaya_api_usd": round(client.cost_usd(), 2) if client else 0,
         "dibuat": datetime.now().isoformat(timespec="seconds"),
@@ -128,6 +136,91 @@ def cmd_generate(args):
         save_registry(registry)
         print(f"Batch {batch_id} didaftarkan ke registri.")
     return 0
+
+
+def _fill_queue(args, bp, names, paket, blocked, out, queue):
+    """Jalur tanpa API. Bagian yang belum terjawab ditulis sebagai permintaan di folder antrean.
+    Dengan --nomor hanya paket itu yang diproses dan tidak ada audio atau dokumen yang dibuat.
+    Tanpa --nomor dan tanpa permintaan tersisa, batch disusun lengkap seperti biasa."""
+    pending = []
+    sections = {}
+    if "listening" in names:
+        plan = plan_listening(bp, args.seed, paket, blocked)
+        sections["listening"] = generate_listening(plan, bp, out / "cache" / "listening", lambda: queue, log=lambda *_: None,
+                                                   only=args.nomor, pending=pending, phrases_per_paket=True)
+    if "reading" in names:
+        plan = plan_reading(bp, args.seed, paket, blocked)
+        sections["reading"] = generate_reading(plan, bp, out / "cache" / "reading", lambda: queue, log=lambda *_: None,
+                                               only=args.nomor, pending=pending)
+    if pending:
+        print(f"MENUNGGU {len(pending)} bagian:")
+        for label, message in pending:
+            print(f"- {message}")
+        open_requests = []
+        for path in sorted((queue.root / "permintaan").glob("*.json")):
+            key = path.stem
+            if not queue.answer_path(key).exists():
+                open_requests.append(path)
+        labels = {label for label, _ in pending}
+        print("File permintaan yang perlu dijawab:")
+        import json as _json
+        for path in open_requests:
+            if _json.loads(path.read_text(encoding="utf-8"))["label"] in labels:
+                print(f"  {path}")
+        return 3
+    if args.nomor:
+        print(f"Paket {args.nomor} selesai: semua bagian Listening dan Reading sudah lolos validasi dan tersimpan di cache.")
+        return 0
+    print("Semua paket sudah terjawab. Menyusun batch lengkap...")
+    args.antrean = None
+    args.nomor = None
+    args.cache_only = True
+    args.model = "Claude Code (tanpa API)"
+    return cmd_generate(args)
+
+
+def cmd_merge_structure(args):
+    """Isi section Structure sebuah batch dengan bentuk Structure dari batch bank, berurutan paket demi paket.
+    Dipakai bila pustaka frame Structure sudah tidak cukup untuk membuat bentuk baru."""
+    from .models import Item
+    target = Path(args.batch)
+    archive = json.loads((target / "batch.json").read_text(encoding="utf-8"))
+    info = archive["info"]
+    sources = []
+    for src in args.dari:
+        src_archive = json.loads((Path(src) / "batch.json").read_text(encoding="utf-8"))
+        for p, items in enumerate(src_archive["sections"].get("structure") or [], start=1):
+            sources.append((f"{src_archive['info']['batch']} P{p}", items))
+    paket = info["paket"]
+    if len(sources) < paket:
+        sys.exit(f"Bentuk Structure dari bank hanya {len(sources)}, padahal batch ini {paket} paket.")
+    sections = {name: [[Item(**it) for it in items] for items in batch] for name, batch in archive["sections"].items()}
+    sections["structure"] = [[Item(**it) for it in items] for _, items in sources[:paket]]
+    order = [s for s in AVAILABLE_SECTIONS if s in sections]
+    sections = {s: sections[s] for s in order}
+    info["sections"] = ",".join(order)
+    info["structure_dari"] = ", ".join(f"P{i} = {label}" for i, (label, _) in enumerate(sources[:paket], start=1))
+    for p, items in enumerate(sections["structure"], start=1):
+        write_section_workbook(target / f"P{p}" / f"P{p}_structure.xlsx", items, info["batch"], info["seed"])
+        write_section_word(target / f"P{p}" / f"P{p}_structure_siadu.docx", items, "structure", p, info["seed"])
+        write_paket_zips(target, p)
+    # Bentuk dari batch bank yang berbeda punya susunan famili sendiri, jadi kesejajaran antarpaket Structure
+    # diperiksa per batch sumber; section lain tetap diperiksa sebagai satu batch.
+    bp = load_blueprint()
+    issues = check_batch({s: b for s, b in sections.items() if s != "structure"}, bp)
+    groups = {}
+    for i, (label, _) in enumerate(sources[:paket]):
+        groups.setdefault(label.rsplit(" P", 1)[0], []).append(sections["structure"][i])
+    for name, batch in groups.items():
+        issues += [(level, f"{msg} (Structure dari {name})") for level, msg in check_batch({"structure": batch}, bp)]
+    write_summary(target / "ringkasan_batch.xlsx", info, sections, issues)
+    write_archive(target / "batch.json", info, sections)
+    n_err = sum(level == ERROR for level, _ in issues)
+    for level, msg in issues:
+        print(f"[{level}] {msg}")
+    print(f"Structure digabung: {info['structure_dari']}")
+    print(f"QC: {n_err} error, {len(issues) - n_err} peringatan")
+    return 1 if n_err else 0
 
 
 def _avoided_part_c(value, bp, blocked):
@@ -325,6 +418,8 @@ def main(argv=None):
                      help="susun ulang dari cache tanpa memanggil Claude API, walau prompt sudah berubah")
     gen.add_argument("--out", default=str(ROOT / "output"))
     gen.add_argument("--no-register", action="store_true", help="jangan catat batch ke registri")
+    gen.add_argument("--antrean", help="folder antrean: tanpa Claude API, permintaan ditulis ke file dan dijawab di Claude Code")
+    gen.add_argument("--nomor", type=int, help="bersama --antrean: proses satu nomor paket saja")
     gen.add_argument("--model", default=DEFAULT_MODEL, help="model Claude untuk Reading")
     gen.add_argument("--effort", default=DEFAULT_EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     gen.set_defaults(func=cmd_generate)
@@ -342,6 +437,11 @@ def main(argv=None):
     pc.add_argument("--model", default=DEFAULT_MODEL)
     pc.add_argument("--effort", default=DEFAULT_EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     pc.set_defaults(func=cmd_part_c)
+
+    gab = sub.add_parser("gabung-structure", help="Isi Structure batch dengan bentuk Structure dari batch bank")
+    gab.add_argument("--batch", required=True, help="batch tujuan, misalnya output/tryout-10/seed-2030")
+    gab.add_argument("--dari", action="append", required=True, help="batch bank sumber Structure; boleh diulang, dipakai berurutan")
+    gab.set_defaults(func=cmd_merge_structure)
 
     chk = sub.add_parser("check-library", help="Validasi pustaka famili dan hitung kapasitasnya")
     chk.set_defaults(func=cmd_check_library)

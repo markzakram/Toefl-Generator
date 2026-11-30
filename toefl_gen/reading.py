@@ -262,9 +262,9 @@ def build_items(data, passage, type_meta, start):
 
 # ---------- Pembuatan ----------
 
-def generate_reading(plan, bp, cache_dir, get_client, log=print, max_attempts=3):
+def generate_reading(plan, bp, cache_dir, get_client, log=print, max_attempts=3, only=None, pending=None):
     """Buat semua teks dalam rencana. Teks yang sudah ada di cache tidak dibuat ulang.
-    `get_client` dipanggil hanya bila ada teks yang perlu dibuat."""
+    `get_client` dipanggil hanya bila ada teks yang perlu dibuat. `only` dan `pending` sama dengan di Listening."""
     spec = bp["sections"]["reading"]
     types = load_types()
     type_meta = {t["id"]: t for t in types}
@@ -277,14 +277,23 @@ def generate_reading(plan, bp, cache_dir, get_client, log=print, max_attempts=3)
     batch = []
     for k, passages in enumerate(plan, start=1):
         items = []
+        if only is not None and k != only:
+            batch.append(items)
+            continue
         for passage in passages:
-            data = cached_generate(
-                cache_dir / f"P{k}_teks{passage['index']}_{passage['topic']['id']}.json",
-                system, build_prompt(passage, spec, main_idea_stems), schema,
-                lambda d, passage=passage: validate_passage(d, passage, spec),
-                get_client, log, f"Paket {k} teks {passage['index']} ({passage['topic']['title']})",
-                max_attempts, error=ReadingError,
-            )
+            label = f"Paket {k} teks {passage['index']} ({passage['topic']['title']})"
+            try:
+                data = cached_generate(
+                    cache_dir / f"P{k}_teks{passage['index']}_{passage['topic']['id']}.json",
+                    system, build_prompt(passage, spec, main_idea_stems), schema,
+                    lambda d, passage=passage: validate_passage(d, passage, spec),
+                    get_client, log, label, max_attempts, error=ReadingError,
+                )
+            except GenerationError as e:
+                if pending is None:
+                    raise
+                pending.append((label, str(e)))
+                continue
             items += build_items(data, passage, type_meta, start=len(items) + 1)
         batch.append(items)
     return batch

@@ -155,3 +155,23 @@ part_c:
   - {id: soap-making, title: "the history of soap making", course: "chemistry"}
   - {id: bird-nests, title: "how birds build their nests", course: "ornithology"}
   - {id: procrastination, title: "why people procrastinate", course: "psychology"}
+  - {id: earthworm-soil, title: "how earthworms improve soil", course: "soil science"}
+  - {id: firefly-light, title: "how fireflies produce light", course: "biology"}
+  - {id: subway-history, title: "the first subway systems", course: "urban planning"}
+  - {id: seed-dispersal, title: "how plants spread their seeds", course: "botany"}
+  - {id: silk-road, title: "trade along the Silk Road", course: "history"}
+  - {id: chess-history, title: "the history of chess", course: "cultural studies"}
+  - {id: photosynthesis-shade, title: "how plants grow in deep shade", course: "botany"}
+  - {id: street-lighting, title: "the history of street lighting", course: "urban history"}
+  - {id: weather-balloons, title: "how weather balloons collect data", course: "meteorology"}
+  - {id: sea-turtle-navigation, title: "how sea turtles find their way across the ocean", course: "marine biology"}
+  - {id: chameleon-color, title: "how chameleons change color", course: "zoology"}
+  - {id: adobe-houses, title: "building houses with adobe", course: "architecture"}
+  - {id: camel-desert, title: "how camels survive in the desert", course: "zoology"}
+  - {id: volcanic-islands, title: "how volcanic islands form", course: "geology"}
+  - {id: telegraph-lines, title: "the first telegraph lines", course: "media studies"}
+  - {id: pearl-formation, title: "how pearls form", course: "marine biology"}
+  - {id: tree-rings, title: "what tree rings reveal about the past", course: "botany"}
+  - {id: zipper-invention, title: "the invention of the zipper", course: "design history"}
+  - {id: bread-yeast, title: "the role of yeast in bread making", course: "microbiology"}
+  - {id: spider-silk, title: "how spiders spin silk", course: "zoology"}

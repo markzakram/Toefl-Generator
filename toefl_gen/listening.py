@@ -401,8 +401,28 @@ def validate_group(data, part, group, spec):
 
 # ---------- Konversi ke Item ----------
 
-def _audio_name(k, part, number):
-    return f"P{k}_L_{part}_{number:03d}.mp3"
+def _audio_name(k, part, number, last=None):
+    return f"P{k}_L_{part}_{number:03d}" + (f"-{last:03d}" if last else "") + ".mp3"
+
+
+# Petunjuk bagian buatan sendiri (bukan teks petunjuk resmi ETS), dibacakan di awal kelompok pertama Part B dan C.
+PART_DIRECTIONS = {
+    "B": "Part B. Longer conversations. Each conversation is followed by four questions. "
+         "Listen carefully, then choose the best answer to each question.",
+    "C": "Part C. Talks. Each talk is followed by four questions. "
+         "Listen carefully, then choose the best answer to each question.",
+}
+from .tts import PAUSE  # noqa: E402  (baris jeda di naskah audio)
+
+
+def group_script(part, group, lines, questions, pause_ms):
+    """Naskah satu file audio untuk satu kelompok: petunjuk bagian (kelompok pertama saja), instruksi nomor,
+    percakapan atau kuliah, lalu setiap pertanyaan diikuti jeda menjawab."""
+    script = [["NARRATOR", PART_DIRECTIONS[part]]] if group["index"] == 1 else []
+    script += [["NARRATOR", intro(part, group)]] + lines
+    for question in questions:
+        script += [["NARRATOR", question], [PAUSE, str(pause_ms)]]
+    return script
 
 
 def build_a_item(q, s, k, type_meta):
@@ -425,13 +445,22 @@ def build_a_item(q, s, k, type_meta):
     )
 
 
-def build_group_items(data, part, group, k, audio_mode, type_meta):
+def build_group_items(data, part, group, k, audio_mode, type_meta, pause_ms=12000):
     lines = [[ln["speaker"], ln["text"].strip()] for ln in data["lines"]]
     opening = intro(part, group)
+    slots = group["slots"]
+    shared = None
+    if audio_mode == "group":
+        shared = group_script(part, group, lines, [q["question"].strip() for q in data["questions"][:len(slots)]], pause_ms)
+        group_file = _audio_name(k, part, slots[0]["slot"], slots[-1]["slot"])
     items = []
-    for j, (q, s) in enumerate(zip(data["questions"], group["slots"])):
+    for j, (q, s) in enumerate(zip(data["questions"], slots)):
         question = q["question"].strip()
-        script = ([["NARRATOR", opening]] + lines if audio_mode == "every" or j == 0 else []) + [["NARRATOR", question]]
+        if shared:
+            script, audio_file = shared, group_file
+        else:
+            script = ([["NARRATOR", opening]] + lines if audio_mode == "every" or j == 0 else []) + [["NARRATOR", question]]
+            audio_file = _audio_name(k, part, s["slot"])
         options, reasons, penjelasan = place_key(q, s["key"])
         meta = type_meta[s["type"]]
         explanation = (f"Soal ini membahas {meta['konsep']}. {penjelasan.strip()} "
@@ -444,7 +473,8 @@ def build_group_items(data, part, group, k, audio_mode, type_meta):
             section="listening", part=part, family_id=s["type"], topic=group["topic"]["title"], level=s["level"],
             stem=STEM, options=options, key=s["key"], pembahasan=pembahasan, frame_id=group["topic"]["id"],
             fingerprint=f"LIS{part}:{group['topic']['id']}#{j + 1}", number=s["slot"],
-            meta={"audio_script": script, "voices": group["voices"], "audio_file": _audio_name(k, part, s["slot"]),
+            meta={"audio_script": script, "voices": group["voices"], "audio_file": audio_file,
+                  "audio_numbers": [slots[0]["slot"], slots[-1]["slot"]] if shared else None,
                   "group": group["index"], "transcript_lines": [text for _, text in lines],
                   "transcript": "\n".join(f"{spk}: {text}" for spk, text in lines), "question": question},
         ))
@@ -453,7 +483,11 @@ def build_group_items(data, part, group, k, audio_mode, type_meta):
 
 # ---------- Pembuatan ----------
 
-def generate_listening(plan, bp, cache_dir, get_client, log=print, max_attempts=3):
+def generate_listening(plan, bp, cache_dir, get_client, log=print, max_attempts=3, only=None, pending=None,
+                       phrases_per_paket=False):
+    """`only` membatasi ke satu nomor paket. Dengan `pending` (list), bagian yang belum bisa dibuat dicatat lalu
+    dilewati, bukan menghentikan seluruh batch; dipakai jalur antrean tanpa API. `phrases_per_paket` membuat daftar
+    ungkapan Part A yang dihindari hanya berlaku dalam satu paket, supaya setiap paket bisa dibuat terpisah."""
     spec = bp["sections"]["listening"]
     types = load_types()
     type_meta = {t["id"]: t for t in types["part_a"]}
@@ -462,28 +496,47 @@ def generate_listening(plan, bp, cache_dir, get_client, log=print, max_attempts=
     system = build_system(types, reference)
     s_a = schema_a(list(type_meta))
 
+    def attempt(label, call):
+        if pending is None:
+            return call()
+        try:
+            return call()
+        except GenerationError as e:
+            pending.append((label, str(e)))
+            return None
+
     batch = []
     used_phrases = []
     for k, entry in enumerate(plan, start=1):
+        if phrases_per_paket:
+            used_phrases = []
+        if only is not None and k != only:
+            batch.append([])
+            continue
         items = []
         for c in range(0, len(entry["A"]), CHUNK_A):
             chunk = entry["A"][c:c + CHUNK_A]
-            data = cached_generate(
+            label = f"Paket {k} Part A no {chunk[0]['slot']}-{chunk[-1]['slot']}"
+            data = attempt(label, lambda chunk=chunk, label=label: cached_generate(
                 cache_dir / f"P{k}_A{c // CHUNK_A + 1}.json", system, build_prompt_a(chunk, used_phrases), s_a,
-                lambda d, chunk=chunk: validate_a(d, chunk, type_meta), get_client, log,
-                f"Paket {k} Part A no {chunk[0]['slot']}-{chunk[-1]['slot']}", max_attempts, error=ListeningError,
-            )
+                lambda d: validate_a(d, chunk, type_meta), get_client, log, label, max_attempts, error=ListeningError,
+            ))
+            if data is None:
+                break  # bagian Part A berikutnya bergantung pada ungkapan bagian ini
             items += [build_a_item(q, s, k, type_meta) for q, s in zip(data["items"], chunk)]
             used_phrases += [q["second_line"].strip() for q in data["items"] if q["type"] in PHRASE_TYPES]
         for part in ("B", "C"):
             for group in entry[part]:
-                data = cached_generate(
+                label = f"Paket {k} Part {part} ({group['topic']['title']})"
+                data = attempt(label, lambda part=part, group=group, label=label: cached_generate(
                     cache_dir / f"P{k}_{part}{group['index']}_{group['topic']['id']}.json", system,
                     build_prompt_group(part, group, spec), schema_group(part),
-                    lambda d, part=part, group=group: validate_group(d, part, group, spec), get_client, log,
-                    f"Paket {k} Part {part} ({group['topic']['title']})", max_attempts, error=ListeningError,
-                )
-                items += build_group_items(data, part, group, k, spec["audio_mode"], types["group_types"])
+                    lambda d: validate_group(d, part, group, spec), get_client, log, label, max_attempts,
+                    error=ListeningError,
+                ))
+                if data is not None:
+                    items += build_group_items(data, part, group, k, spec["audio_mode"], types["group_types"],
+                                               spec.get("answer_pause_ms", 12000))
         batch.append(items)
     return batch
 
@@ -503,7 +556,7 @@ def generate_part_c_set(groups, bp, cache_dir, get_client, log=print, max_attemp
             build_prompt_group("C", group, spec), schema, lambda d: validate_group(d, "C", group, spec), get_client, log,
             f"Part C kuliah {group['index']} ({group['topic']['title']})", max_attempts, error=ListeningError,
         )
-        return build_group_items(data, "C", group, 1, spec["audio_mode"], types["group_types"])
+        return build_group_items(data, "C", group, 1, spec["audio_mode"], types["group_types"], spec.get("answer_pause_ms", 12000))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return [it for items in pool.map(one, groups) for it in items]

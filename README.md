@@ -247,6 +247,34 @@ Excel satu paket, sekitar 9 MB. File ini bisa dibuka tanpa internet dengan klik 
   ini dari folder yang berbeda-beda kalau catatannya belum diunduh, karena browser bisa menganggapnya file lain.
 - File ini memuat kunci jawaban, jadi hanya untuk tim peninjau, bukan untuk peserta sungguhan.
 
+## Membuat soal tanpa Claude API (antrean)
+
+Kalau saldo API tidak cukup, isi Listening dan Reading bisa ditulis oleh Claude di aplikasi Claude Code. Dengan
+`--antrean`, setiap permintaan ke Claude disimpan sebagai file di `<antrean>/permintaan/` (berisi system, prompt, dan
+schema JSON). Jawabannya ditulis ke `<antrean>/jawaban/<kunci>.json`. Jalankan perintah yang sama lagi: jawaban
+divalidasi dengan aturan yang sama seperti hasil API. Jawaban yang gagal validasi memunculkan permintaan perbaikan
+berisi daftar masalahnya.
+
+```bash
+.venv/Scripts/python -m toefl_gen generate --seed 2030 --paket 10 --sections listening,reading --antrean output/tryout-10/antrean --nomor 1 --out output/tryout-10
+```
+
+`--nomor` memproses satu paket saja, jadi setiap paket bisa dikerjakan terpisah, misalnya oleh satu subagen per
+paket. Setelah semua paket selesai, jalankan tanpa `--nomor` untuk membuat audio, Word, Excel, dan ZIP, lalu
+mendaftarkan batch ke registri. Biaya API-nya 0, dan model tercatat sebagai "Claude Code (tanpa API)".
+
+**Structure dari bank.** Kalau frame Structure tidak cukup untuk bentuk baru, isi Structure sebuah batch dengan
+bentuk Structure dari batch bank yang belum pernah dipakai di tryout. Bentuknya dipakai berurutan:
+
+```bash
+.venv/Scripts/python -m toefl_gen gabung-structure --batch output/tryout-10/seed-2030 --dari output/bank/seed-3001 --dari output/bank/seed-3002
+```
+
+**Audio Listening Part B dan C.** Dengan `audio_mode: group` di blueprint, satu file audio dipakai untuk satu kelompok
+empat soal, misalnya `P1_L_B_031-034.mp3`. Isinya petunjuk bagian (hanya di kelompok pertama Part B dan Part C),
+instruksi "Questions 31 through 34...", percakapan atau kuliah, lalu keempat pertanyaan dengan jeda menjawab
+`answer_pause_ms` (bawaan 12 detik).
+
 ## Menyusun ulang tanpa biaya API
 
 Kalau hanya format hasil yang berubah, misalnya format pembahasan, susun ulang batch lama dari cache:

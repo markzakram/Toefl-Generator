@@ -37,6 +37,7 @@ from .models import Item
 from .packaging import GUIDE
 from .review_html import PART_LABELS, SECTIONS, TEMPLATE_PATH as REVIEW_TEMPLATE_PATH, collect
 from .simulate import AWAM_BASELINE
+from .tts import PAUSE
 from .word_siadu import write_section_word
 
 TEMPLATE_PATH = Path(__file__).with_name("site_template.html")
@@ -134,18 +135,29 @@ class _Store:
 def _audio_content(script, part):
     if len(script) == 1:
         return "Pertanyaan saja"
-    return "Kuliah dan pertanyaan" if part == "C" else "Percakapan dan pertanyaan"
+    talk = "kuliah" if part == "C" else "percakapan"
+    questions = sum(1 for speaker, _ in script if speaker == PAUSE)
+    if questions:
+        return f"Instruksi, {talk}, dan {questions} pertanyaan"
+    return talk.capitalize() + " dan pertanyaan"
 
 
 def _audio_rows(rows, batch_dir, paket, store, missing):
     audio = []
+    seen = set()
     for it in rows:
-        path = batch_dir / f"P{paket}" / "audio" / it["meta"]["audio_file"]
-        if not path.exists():
-            missing.append(it["meta"]["audio_file"])
+        name = it["meta"]["audio_file"]
+        # Audio kelompok (satu file untuk 4 soal) cukup tampil sekali, dengan rentang nomornya.
+        if name in seen:
             continue
+        seen.add(name)
+        path = batch_dir / f"P{paket}" / "audio" / name
+        if not path.exists():
+            missing.append(name)
+            continue
+        numbers = it["meta"].get("audio_numbers") or [it["number"], it["number"]]
         audio.append({
-            **store.file(path), "no": it["number"], "part": it["part"], "partLabel": PART_LABELS.get(it["part"], it["part"]),
+            **store.file(path), "no": it["number"], "nos": list(range(numbers[0], numbers[1] + 1)), "part": it["part"], "partLabel": PART_LABELS.get(it["part"], it["part"]),
             "content": _audio_content(it["meta"]["audio_script"], it["part"]), "seconds": it["meta"].get("audio_seconds"),
             "group": it["meta"].get("group"), "topic": it["topic"],
         })

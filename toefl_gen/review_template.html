@@ -452,7 +452,8 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
   }
 
   // ---------- Mode Tim Input ----------
-  const inRows = () => itemsOf('listening').filter(it => it.audio);
+  const inRows = () => { const seen = new Set(); return itemsOf('listening').filter(it => it.audio && !seen.has(it.audio) && seen.add(it.audio)); };
+  const numbersOf = it => (it.audioNumbers ? it.audioNumbers[0] + '–' + it.audioNumbers[1] : String(it.no));
   function inFilters() {
     const parts = [...new Set(inRows().map(it => it.part))];
     return [['all', 'Semua'], ...(parts.length > 1 ? parts.map(p => [p, 'Part ' + p]) : []), ['todo', 'Belum diinput']];
@@ -545,14 +546,16 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
       '<section class="panel"><h3>Dokumen soal</h3>' + (docs || '<p class="small muted">Dokumen belum tersedia di file ini.</p>') + '</section></div>';
     if (!rows.length) return '<div class="in-desk single">' + left + '</div>';
     return '<div class="in-desk">' + left + '<section class="in-work"><div class="in-head"><div class="row spread" style="align-items:baseline"><h2>Audio Listening</h2><span class="small muted">' + rows.length + ' file</span></div>' +
-      '<p>Nomor sama dengan nomor soal di file Word. Di Part B dan C, percakapan atau kuliah hanya ada di audio soal pertama tiap kelompok.</p>' +
+      '<p>Nomor sama dengan nomor soal di file Word. Di Part B dan C, satu audio berisi instruksi, percakapan atau kuliah, dan keempat pertanyaannya.</p>' +
       '<div class="row" role="group" aria-label="Saring audio" id="in-filters" style="gap:6px"></div></div>' +
       '<div class="in-list" id="in-list" tabindex="0" aria-label="Daftar audio"></div>' +
       '<div class="in-player" id="in-player" hidden><b id="in-player-label"></b><span class="in-track"><span id="in-player-bar"></span></span><span class="num" id="in-player-time"></span><button type="button" class="btn in-small" data-act="in-stop">' + icon('stop') + 'Berhenti</button></div></section></div>';
   }
   function audioContent(it) {
     if (!it.audioFull) return 'Pertanyaan saja';
-    return it.part === 'C' ? 'Kuliah dan pertanyaan' : 'Percakapan dan pertanyaan';
+    const talk = it.part === 'C' ? 'kuliah' : 'percakapan';
+    if (it.audioNumbers) return 'Instruksi, ' + talk + ', dan ' + (it.audioNumbers[1] - it.audioNumbers[0] + 1) + ' pertanyaan';
+    return talk.charAt(0).toUpperCase() + talk.slice(1) + ' dan pertanyaan';
   }
   function renderInputList() {
     const list = document.getElementById('in-list');
@@ -580,10 +583,10 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
       const isDone = !!store.done[it.no], isPlaying = playingNo === it.no;
       const label = isPlaying ? 'Berhenti' : 'Putar';
       return head + '<div class="in-item' + (isPlaying ? ' is-playing' : isDone ? ' is-done' : '') + '">' +
-        '<label class="in-tick"><input type="checkbox" data-act="in-done" data-no="' + it.no + '"' + (isDone ? ' checked' : '') + ' aria-label="Soal ' + it.no + ' sudah diinput"><span class="in-no">' + it.no + '</span></label>' +
+        '<label class="in-tick"><input type="checkbox" data-act="in-done" data-no="' + it.no + '"' + (isDone ? ' checked' : '') + ' aria-label="Soal ' + numbersOf(it) + ' sudah diinput"><span class="in-no">' + numbersOf(it) + '</span></label>' +
         '<div class="in-info"><div class="in-file">' + esc(it.audio) + '</div><div class="in-meta">' + audioContent(it) + (it.audioSeconds != null ? ' · ' + inClock(it.audioSeconds) : '') + '</div></div>' +
-        '<div class="in-btns"><button type="button" class="btn in-small" data-act="in-play" data-no="' + it.no + '" aria-label="' + label + ' soal ' + it.no + '">' + icon(isPlaying ? 'stop' : 'play') + label + '</button>' +
-        inSave('audio:' + it.audio, 'Unduh', 'Terunduh', 'in-small', 'download', 'Unduh audio soal ' + it.no) + '</div></div>';
+        '<div class="in-btns"><button type="button" class="btn in-small" data-act="in-play" data-no="' + it.no + '" aria-label="' + label + ' soal ' + numbersOf(it) + '">' + icon(isPlaying ? 'stop' : 'play') + label + '</button>' +
+        inSave('audio:' + it.audio, 'Unduh', 'Terunduh', 'in-small', 'download', 'Unduh audio soal ' + numbersOf(it)) + '</div></div>';
     }).join('') || '<p class="empty">Semua audio di daftar ini sudah diinput.</p>';
     list.scrollTop = top;
     const count = all.filter(it => store.done[it.no]).length;
@@ -637,7 +640,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
     playing = current;
     playingNo = no;
     document.getElementById('in-player').hidden = false;
-    document.getElementById('in-player-label').textContent = 'Soal ' + no;
+    document.getElementById('in-player-label').textContent = 'Soal ' + numbersOf(it);
     document.getElementById('in-player-bar').style.width = '0';
     document.getElementById('in-player-time').textContent = '0:00 / ' + inClock(it.audioSeconds || 0);
     current.addEventListener('timeupdate', () => {
@@ -681,7 +684,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
       '<section class="panel table-wrap"><table><thead><tr><th>Section</th><th class="r">Soal</th><th class="r">Waktu</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
       '<section class="panel stack"><label class="check"><input type="checkbox" id="limit-audio" data-act="limit-audio"' + (store.limitAudio ? ' checked' : '') +
       '> Audio Listening hanya bisa diputar sekali, seperti tes asli</label>' +
-      '<p class="small muted">Di Part B dan C, percakapan atau kuliah ada di audio soal pertama setiap kelompok. Soal berikutnya hanya berisi pertanyaan.</p>' +
+      '<p class="small muted">Di Part B dan C, satu audio dipakai empat soal: instruksi, percakapan atau kuliah, lalu keempat pertanyaan dengan jeda menjawab. Audio itu diputar sekali di awal kelompok.</p>' +
       (anySubmitted ? '<div class="row"><button type="button" class="btn" data-act="export-attempt">Unduh jawaban (CSV)</button></div>' : '') + '</section>';
   }
 
@@ -697,10 +700,11 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
   }
   function playerHtml(it, a) {
     if (!audioUrl(it.audio)) return '<div class="notice">File audio untuk soal ini tidak ada di paket.</div>';
-    const used = store.limitAudio && a.played[it.no];
-    const label = used ? (playing && playingNo === it.no ? 'Sedang diputar' : 'Audio sudah diputar') : a.played[it.no] ? 'Putar lagi' : 'Putar audio';
+    const used = store.limitAudio && a.played[it.audio];
+    const label = used ? (playing && playingNo === it.audio ? 'Sedang diputar' : 'Audio sudah diputar') : a.played[it.audio] ? 'Putar lagi' : 'Putar audio';
+    const shared = it.audioNumbers ? '<p class="small muted">Satu audio untuk soal ' + numbersOf(it) + '. Pertanyaan dibacakan setelah ' + (it.part === 'C' ? 'kuliah' : 'percakapan') + ', dengan jeda untuk menjawab.</p>' : '';
     return '<div class="player"><div class="row spread"><button type="button" class="btn primary" id="play-btn" data-act="play" data-no="' + it.no + '"' + (used ? ' disabled' : '') + '>' + label + '</button>' +
-      '<span class="small muted num" id="play-time"></span></div><progress id="play-bar" value="0" max="1" aria-label="Posisi audio"></progress></div>';
+      '<span class="small muted num" id="play-time"></span></div><progress id="play-bar" value="0" max="1" aria-label="Posisi audio"></progress>' + shared + '</div>';
   }
   function examHtml() {
     const sec = sectionOf(view.section);
@@ -1126,12 +1130,12 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
   function playItem(no) {
     const at = attempt(view.section);
     const it = itemsOf(view.section).find(x => x.no === no);
-    if (store.limitAudio && at.played[no]) return;
+    if (store.limitAudio && at.played[it.audio]) return;
     stopAudio();
     const player = new Audio(audioUrl(it.audio));
     playing = player;
-    playingNo = no;
-    at.played[no] = true;
+    playingNo = it.audio;
+    at.played[it.audio] = true;
     save();
     const btn = document.getElementById('play-btn');
     if (btn) { btn.disabled = store.limitAudio; btn.textContent = store.limitAudio ? 'Sedang diputar' : 'Putar lagi'; }
@@ -1148,7 +1152,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
       if (b) { b.disabled = store.limitAudio; b.textContent = store.limitAudio ? 'Audio sudah diputar' : 'Putar lagi'; }
     });
     player.play().catch(() => {
-      at.played[no] = false;
+      at.played[it.audio] = false;
       save();
       const b = document.getElementById('play-btn');
       if (b) { b.disabled = false; b.textContent = 'Putar audio'; }

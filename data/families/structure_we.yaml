@@ -1415,3 +1415,26 @@ families:
         text: "The [{group}](m) [finished](m) [it's](e:its) [{doc}](m) [before](m) the deadline."
         vars: {group: [committee, team, department], doc: [report, review, survey]}
         why: "Bentuk kepemilikan dari 'it' adalah 'its'; 'it's' berarti 'it is'."
+      - id: s2
+        format: structure
+        level: Mudah
+        text: "The {people} finished ___ homework before the class started."
+        vars: {people: [students, children, interns, trainees, volunteers, apprentices]}
+        correct: "their"
+        distractors:
+          - ["they", "'they' adalah pronoun subjek dan tidak bisa langsung diikuti kata benda"]
+          - ["them", "'them' adalah pronoun objek dan tidak bisa menerangkan kata benda"]
+          - ["theirs", "'theirs' berdiri sendiri tanpa kata benda sesudahnya"]
+        why: "Sebelum kata benda 'homework' dibutuhkan possessive adjective yang merujuk ke '{people}' (jamak), yaitu their."
+      - id: w7
+        format: written_expression
+        level: Sulit
+        text: "The [{tool}](m), which the [engineers](m) tested last month, [lost](m) [their](e:its) [accuracy](m) in cold weather."
+        vars: {tool: [sensor, scanner, gauge, meter, monitor, device]}
+        why: "Pronoun merujuk ke '{tool}' (tunggal dan bukan orang), bukan ke 'engineers' di anak kalimat sisipan, jadi possessive-nya 'its'."
+      - id: w8
+        format: written_expression
+        level: Sulit
+        text: "[Students](m) [whose](m) projects are late must explain [himself](e:themselves) [to](m) the {person}."
+        vars: {person: [instructor, adviser, committee, dean, coordinator, supervisor]}
+        why: "Kata yang dirujuk adalah 'Students' (jamak), jadi reflexive pronoun-nya 'themselves'."

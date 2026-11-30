@@ -94,7 +94,7 @@ def collect(batch_dir, paket):
             if section == "listening":
                 row.update(transcript=meta["transcript"], question=meta["question"], group=meta.get("group"),
                            audio=meta["audio_file"], audioSeconds=meta.get("audio_seconds"),
-                           audioFull=len(meta["audio_script"]) > 1)
+                           audioFull=len(meta["audio_script"]) > 1, audioNumbers=meta.get("audio_numbers"))
                 path = audio_dir / meta["audio_file"]
                 if path.exists():
                     audio[meta["audio_file"]] = base64.b64encode(path.read_bytes()).decode("ascii")

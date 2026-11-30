@@ -10,7 +10,8 @@ GUIDE = """Paket {paket} untuk tim input
    yang namanya tertulis di baris "File audio" pada soal itu.
 3. Simpan.
 
-Di Part B dan C, percakapan atau kuliah hanya ada di audio soal pertama tiap kelompok.
+Di Part B dan C, satu file audio dipakai empat soal (misalnya P1_L_B_031-034.mp3 untuk soal 31-34).
+Isinya instruksi, percakapan atau kuliah, lalu keempat pertanyaan dengan jeda menjawab.
 File Word dan Excel memuat kunci jawaban. Jangan dibagikan ke luar tim.
 """
 

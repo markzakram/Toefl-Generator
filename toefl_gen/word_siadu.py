@@ -15,7 +15,8 @@ from .review_html import PART_LABELS, SECTIONS, type_label, type_names
 CATEGORY = "TOEFL ITP"
 BLOCK_LABELS = ("Pembahasan:", "Transkrip Audio:", "Cara cepat:")
 AUDIO_GUIDE = ("Audio ada di folder audio. Unggah file yang namanya tertulis di baris File audio pada setiap soal. "
-               "Di Part B dan C, percakapan atau kuliah hanya ada di audio soal pertama tiap kelompok.")
+               "Di Part B dan C, satu file audio dipakai empat soal: instruksi, percakapan atau kuliah, lalu keempat "
+               "pertanyaan dengan jeda menjawab. Nama filenya sama di keempat soal itu.")
 
 
 def _new_document():
@@ -56,7 +57,9 @@ def _add_item(doc, index, item, names):
     _add(doc, f"Lesson: {SECTIONS[item.section]['label']}", bold=True, keep_next=True)
     _add(doc, f"Chapter: {chapter(item, names)}", bold=True, keep_next=True)
     if item.meta.get("audio_file"):
-        _add(doc, f"File audio: {item.meta['audio_file']}", bold=True, keep_next=True)
+        numbers = item.meta.get("audio_numbers")
+        shared = f" (satu audio untuk soal {numbers[0]}-{numbers[1]})" if numbers else ""
+        _add(doc, f"File audio: {item.meta['audio_file']}{shared}", bold=True, keep_next=True)
     _add(doc, "Bentuk Soal: Option New", keep_next=True)
     _add(doc, f"Tingkat Kesulitan: {item.level}", keep_next=True)
     for line in item.stem.splitlines():

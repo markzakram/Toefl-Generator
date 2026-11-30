@@ -251,7 +251,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
 .part-head .part-count { margin-left: auto; font-weight: 500; color: var(--muted); }
 .item { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 18px; border-bottom: 1px solid var(--line-soft); }
 .tick { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
-.no { min-width: 36px; height: 34px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.no { min-width: 36px; height: 34px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .item.is-done { background: var(--good-tint); }
 .item.is-done .no { background: var(--good-tint); border-color: var(--good-line); color: var(--good); }
 .item.is-playing { background: var(--tint); }
@@ -740,6 +740,9 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   // Nama Word dan Excel mengikuti nomor paket hasil generate. Nama audio tetap, karena tertulis di dalam Word.
   const docName = (p, e) => e.name.replace(/^P\d+_/, 'P' + p.no + '_');
   const audioEntries = p => { const l = listeningOf(p); return l ? l.body.audio : []; };
+  // Audio kelompok Part B dan C dipakai 4 soal sekaligus: nos berisi semua nomornya.
+  const audioFor = (p, no) => audioEntries(p).find(a => (a.nos || [a.no]).includes(no));
+  const numbersOf = a => (a.nos && a.nos.length > 1 ? a.nos[0] + '–' + a.nos[a.nos.length - 1] : String(a.no));
   const totalSize = entries => entries.reduce((sum, e) => sum + e.size, 0);
   const shortOf = id => (manifest.sections.find(s => s.id === id) || { short: id }).short;
   function entryFor(code) {
@@ -929,7 +932,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       '<span class="q-type">' + esc(it.type) + (it.topic ? ' · ' + esc(it.topic) : '') + '</span><span class="q-level">' + esc(it.level) + '</span></div>';
     let body;
     if (it.section === 'listening') {
-      const entry = audioEntries(p).find(a => a.no === it.no);
+      const entry = audioFor(p, it.no);
       body = '<div class="q-audio" id="reader-audio">' + (entry
         ? '<button type="button" class="secondary-button" data-reader-audio="' + it.no + '">' + icon('play') + 'Putar audio' + (it.audioSeconds ? ' (' + clock(it.audioSeconds) + ')' : '') + '</button>'
         : '<span class="q-note">Audio soal ini tidak ada di bank.</span>') + '</div>' +
@@ -949,7 +952,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     return '<article class="q-card" aria-label="Soal ' + it.no + '">' + head + body + options + explain + '</article>';
   }
   async function readerAudio(no) {
-    const entry = audioEntries(current()).find(a => a.no === no);
+    const entry = audioFor(current(), no);
     if (!entry) return;
     const slot = $('reader-audio');
     showError('');
@@ -1043,7 +1046,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       '<section class="panel"><h3>Dokumen soal</h3>' + docs + '</section></div>';
     if (!audio.length) return '<div class="desk single">' + info + '</div>';
     return '<div class="desk">' + info + '<section class="work"><div class="work-head"><div class="work-title"><h2>Audio Listening</h2><span class="small muted">' + audio.length + ' file</span></div>' +
-      '<p class="help">Nomor sama dengan nomor soal di file Word. Di Part B dan C, percakapan atau kuliah hanya ada di audio soal pertama tiap kelompok. Awalan nama audio mengikuti sumbernya di bank, jadi bisa berbeda dari nomor paket. Cocokkan dengan baris File audio di Word.</p>' +
+      '<p class="help">Nomor sama dengan nomor soal di file Word. Di Part B dan C, satu audio berisi instruksi, percakapan atau kuliah, dan keempat pertanyaannya (paket lama: percakapan hanya di audio soal pertama). Awalan nama audio mengikuti sumbernya di bank, jadi bisa berbeda dari nomor paket. Cocokkan dengan baris File audio di Word.</p>' +
       '<div class="chips" role="group" aria-label="Saring audio" id="filters"></div></div>' +
       '<div class="list" id="audio-list" tabindex="0" aria-label="Daftar audio"></div>' +
       '<div class="player" id="player" hidden><b id="player-label"></b><span class="player-track"><span id="player-bar"></span></span><span class="num" id="player-time"></span><button type="button" class="secondary-button sm" data-stop>' + icon('stop') + 'Berhenti</button></div></section></div>';
@@ -1074,10 +1077,10 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       group = groupKey;
       const isDone = done.has(a.no), isPlaying = playingNo === a.no, label = isPlaying ? 'Berhenti' : 'Putar';
       return head + '<div class="item' + (isPlaying ? ' is-playing' : isDone ? ' is-done' : '') + '">' +
-        '<label class="tick"><input type="checkbox" data-done="' + a.no + '"' + (isDone ? ' checked' : '') + ' aria-label="Soal ' + a.no + ' sudah diinput"><span class="no">' + a.no + '</span></label>' +
+        '<label class="tick"><input type="checkbox" data-done="' + a.no + '"' + (isDone ? ' checked' : '') + ' aria-label="Soal ' + numbersOf(a) + ' sudah diinput"><span class="no">' + numbersOf(a) + '</span></label>' +
         '<div class="item-info"><div class="item-file">' + esc(a.name) + '</div><div class="item-meta">' + esc(a.content) + (a.seconds != null ? ' · ' + clock(a.seconds) : '') + '</div></div>' +
-        '<div class="item-btns"><button type="button" class="secondary-button sm" data-play="' + a.no + '" aria-label="' + label + ' soal ' + a.no + '">' + icon(isPlaying ? 'stop' : 'play') + label + '</button>' +
-        fileButton('audio:' + a.no, 'Unduh', 'Terunduh', 'secondary-button sm', 'download', 'Unduh audio soal ' + a.no) + '</div></div>';
+        '<div class="item-btns"><button type="button" class="secondary-button sm" data-play="' + a.no + '" aria-label="' + label + ' soal ' + numbersOf(a) + '">' + icon(isPlaying ? 'stop' : 'play') + label + '</button>' +
+        fileButton('audio:' + a.no, 'Unduh', 'Terunduh', 'secondary-button sm', 'download', 'Unduh audio soal ' + numbersOf(a)) + '</div></div>';
     }).join('') || '<p class="empty">Semua audio di daftar ini sudah diinput.</p>';
     list.scrollTop = top;
     const count = all.filter(a => done.has(a.no)).length;
@@ -1258,7 +1261,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       player = audio;
       playingNo = entry.no;
       $('player').hidden = false;
-      $('player-label').textContent = 'Soal ' + entry.no;
+      $('player-label').textContent = 'Soal ' + numbersOf(entry);
       $('player-bar').style.width = '0';
       $('player-time').textContent = '0:00 / ' + clock(entry.seconds);
       audio.addEventListener('timeupdate', () => {
