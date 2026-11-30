@@ -220,6 +220,18 @@ def _forms(batch_dir, store, missing):
     return forms
 
 
+def _default_run(batch_dir, rows):
+    """Susunan asli satu batch tryout, untuk ditampilkan di Hasil paket sebelum tim menyusun paket sendiri.
+    Set latihan (batch berlabel) tidak dipakai. Batch tryout terakhir yang dimasukkan menjadi bawaan."""
+    info = json.loads((batch_dir / "batch.json").read_text(encoding="utf-8"))["info"]
+    ids = {form["id"] for _, form in rows if not form["title"]}
+    if not ids:
+        return None
+    pakets = [[f"{info['batch']}-P{k}-{s}" for s in SECTIONS if f"{info['batch']}-P{k}-{s}" in ids]
+              for k in range(1, info["paket"] + 1)]
+    return {"batch": info["batch"], "seed": str(info["seed"]), "pakets": pakets}
+
+
 def _previous_key(out, password):
     """Salt dan kunci build sebelumnya di folder ini, kalau kata sandinya masih sama.
     Dengan salt yang sama, file yang isinya tidak berubah tetap sama persis setelah build ulang."""
@@ -260,17 +272,21 @@ def build_site(batch_dirs, out, password):
     missing = []
     forms = {section: [] for section in SECTIONS}
     practice = []
+    default = None
     for batch_dir in batch_dirs:
-        for section, form in _forms(Path(batch_dir), store, missing):
+        rows = _forms(Path(batch_dir), store, missing)
+        for section, form in rows:
             if form["title"]:
                 practice.append(form)
             else:
                 form["label"] = f"{SHORT_LABELS[section]} {len(forms[section]) + 1}"
                 forms[section].append(form)
+        default = _default_run(Path(batch_dir), rows) or default
 
     manifest = {
         "forms": forms,
         "practice": practice,
+        "bawaan": default,
         "sections": [{"id": section, "short": SHORT_LABELS[section], **spec} for section, spec in SECTIONS.items()],
         "template": store.data(embed_assets(REVIEW_TEMPLATE_PATH.read_text(encoding="utf-8")).encode("utf-8")),
         "guide": GUIDE,
@@ -301,6 +317,7 @@ def build_site(batch_dirs, out, password):
     return {
         "out": out, "files": len(stored), "size_mb": sum(p.stat().st_size for p in stored) / 1_000_000, "missing": missing,
         "forms": {section: len(rows) for section, rows in forms.items()}, "practice": len(practice),
+        "bawaan": default and {"batch": default["batch"], "paket": len(default["pakets"])},
     }
 
 

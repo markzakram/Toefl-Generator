@@ -387,6 +387,8 @@ def cmd_site(args):
         sys.exit(f"Gagal membuat website: {e}")
     print(f"Website: {result['out']} ({result['files']} file, {result['size_mb']:.1f} MB)")
     print("Bank: " + ", ".join(f"{n} {section}" for section, n in result["forms"].items()) + f", {result['practice']} set latihan")
+    if result["bawaan"]:
+        print(f"Hasil paket bawaan: {result['bawaan']['batch']} ({result['bawaan']['paket']} paket, batch tryout terakhir di --batch)")
     if args.tanpa_sandi:
         print("[WARN] Website ini tanpa kata sandi dan memuat kunci jawaban. Jangan diunggah ke internet.")
     if result["missing"]:

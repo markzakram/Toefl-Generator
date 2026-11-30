@@ -610,6 +610,28 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     paintThemeButtons();
     render();
     if (!CONFIG.plain) $('page-heading').focus({ preventScroll: true });
+    loadDefaultRun();
+  }
+  // Hasil paket bawaan: susunan asli batch tryout terbaru, sampai tim menyusun paket sendiri.
+  async function loadDefaultRun() {
+    const preset = manifest.bawaan;
+    if (!preset || state.run) return;
+    const byId = new Map(manifest.sections.flatMap(s => manifest.forms[s.id]).map(e => [e.id, e]));
+    state.loadingDefault = true;
+    if (state.page === 'hasil') render();
+    try {
+      const pakets = await Promise.all(preset.pakets.map(async (ids, k) => ({
+        key: 'bawaan:' + preset.batch + ':P' + (k + 1), no: k + 1, title: 'Paket ' + (k + 1), seed: preset.seed,
+        slug: 'Tryout_' + preset.seed.replace(/[^\w-]+/g, '_') + '_P' + (k + 1), isDefault: true,
+        forms: await Promise.all(ids.map(async id => { const entry = byId.get(id); return { entry, body: await loadBody(entry) }; })),
+      })));
+      if (!state.run) {
+        state.run = { seed: preset.seed, pakets, isDefault: true };
+        state.paketIndex = 0;
+      }
+    } catch (e) { /* tetap kosong: tim masih bisa menyusun paket sendiri */ }
+    state.loadingDefault = false;
+    if (state.page === 'hasil' || state.page === 'dasbor') render();
   }
 
   // ---------- Seed: urutan bentuk per section ----------
@@ -807,7 +829,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       Math.min(100, ready / total * 100) + '%"></span></span></div>';
   }
   function lastBatchHtml() {
-    const heading = '<section class="panel"><h2>Batch terakhir</h2>';
+    const heading = '<section class="panel"><h2>' + (state.run?.isDefault ? 'Paket bawaan' : 'Batch terakhir') + '</h2>';
     if (!state.run) return heading + '<p class="help">Paket yang disusun dalam sesi ini akan muncul di sini.</p></section>';
     const { seed, pakets } = state.run;
     const forms = pakets.flatMap(p => p.forms);
@@ -862,7 +884,9 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       case 'dasbor': content = dashboardHtml(); break;
       case 'tryout': content = formHtml(); break;
       case 'hasil':
-        content = '<div class="col-result">' + (p ? resultHtml(p) : emptyHtml('package', 'Belum ada paket', 'Susun tryout untuk mulai meninjau dan mengunduh soal.', newTryoutButton)) + '</div>';
+        content = '<div class="col-result">' + (p ? resultHtml(p) : state.loadingDefault
+          ? emptyHtml('package', 'Memuat paket...', 'Menyiapkan paket bawaan dari batch tryout terbaru.')
+          : emptyHtml('package', 'Belum ada paket', 'Susun tryout untuk mulai meninjau dan mengunduh soal.', newTryoutButton)) + '</div>';
         break;
       case 'latihan':
         content = '<div class="practice-layout">' + practiceHtml() + '<div class="col-result">' +
@@ -1024,7 +1048,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
   function deskHtml(p) {
     const listening = listeningOf(p);
     const audio = audioEntries(p);
-    const eyebrow = p.isPractice ? 'Set latihan' : 'Paket ' + p.no + ' dari ' + state.run.pakets.length + ' · seed ' + p.seed;
+    const eyebrow = p.isPractice ? 'Set latihan' : 'Paket ' + p.no + ' dari ' + state.run.pakets.length + ' · seed ' + p.seed + (p.isDefault ? ' · bawaan' : '');
     const sources = p.forms.map(f => f.entry.label || f.entry.source).join(', ');
     const stats = '<div class="stats">' + p.forms.map(f => '<div><strong>' + f.entry.count + '</strong><span>' + esc(shortOf(f.body.section.id)) + '</span></div>').join('') + '</div>';
     const progress = audio.length

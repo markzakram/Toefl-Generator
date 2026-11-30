@@ -133,6 +133,24 @@ def test_beberapa_batch_menambah_bentuk(tmp_path):
     assert [f["source"] for f in manifest["forms"]["listening"]] == ["seed-1 paket 1", "seed-2 paket 1"]
 
 
+def test_batch_tryout_terakhir_menjadi_hasil_paket_bawaan(tmp_path):
+    out = tmp_path / "situs"
+    batches = [_make_batch(tmp_path, "seed-1"), _make_batch(tmp_path, "seed-2"),
+               _make_batch(tmp_path, "part-c-9", label="Latihan Part C, 4 soal")]
+    result = build_site(batches, out, PASSWORD)
+    _, manifest = _open_manifest(out)
+    assert manifest["bawaan"] == {"batch": "seed-2", "seed": "7", "pakets": [["seed-2-P1-listening", "seed-2-P1-structure"]]}
+    assert result["bawaan"] == {"batch": "seed-2", "paket": 1}
+    ids = {f["id"] for rows in manifest["forms"].values() for f in rows}
+    assert set(manifest["bawaan"]["pakets"][0]) <= ids
+
+
+def test_tanpa_batch_tryout_tidak_ada_bawaan(tmp_path):
+    out = tmp_path / "situs"
+    build_site([_make_batch(tmp_path, "part-c-9", label="Latihan")], out, PASSWORD)
+    assert _open_manifest(out)[1]["bawaan"] is None
+
+
 def test_batch_berlabel_menjadi_set_latihan(tmp_path):
     out = tmp_path / "situs"
     result = build_site([_make_batch(tmp_path, "seed-1"), _make_batch(tmp_path, "part-c-9", label="Latihan Part C, 4 soal")], out, PASSWORD)
