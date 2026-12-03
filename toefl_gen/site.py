@@ -139,6 +139,8 @@ def _audio_content(script, part):
     questions = sum(1 for speaker, _ in script if speaker == PAUSE)
     if questions:
         return f"Instruksi, {talk}, dan {questions} pertanyaan"
+    if script[0][0] == "NARRATOR":
+        return f"Instruksi, {talk}, dan pertanyaan"
     return talk.capitalize() + " dan pertanyaan"
 
 

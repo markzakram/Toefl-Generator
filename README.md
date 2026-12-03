@@ -274,10 +274,18 @@ bentuk Structure dari batch bank yang belum pernah dipakai di tryout. Bentuknya 
 .venv/Scripts/python -m toefl_gen gabung-structure --batch output/tryout-10/seed-2030 --dari output/bank/seed-3001 --dari output/bank/seed-3002
 ```
 
-**Audio Listening Part B dan C.** Dengan `audio_mode: group` di blueprint, satu file audio dipakai untuk satu kelompok
-empat soal, misalnya `P1_L_B_031-034.mp3`. Isinya petunjuk bagian (hanya di kelompok pertama Part B dan Part C),
-instruksi "Questions 31 through 34...", percakapan atau kuliah, lalu keempat pertanyaan dengan jeda menjawab
-`answer_pause_ms` (bawaan 12 detik).
+**Audio Listening Part B dan C.** Bawaannya `audio_mode: first`: setiap soal punya file sendiri. Soal pertama tiap
+kelompok (misalnya `P1_L_B_031.mp3`) berisi petunjuk bagian (hanya di kelompok pertama Part B dan Part C), instruksi
+"Questions 31 through 34...", percakapan atau kuliah, lalu pertanyaannya. Soal 32, 33, dan 34 hanya berisi
+pertanyaannya. Di Word, website, dan file tryout, soal Listening hanya bertuliskan "Listen to the audio carefully.";
+pertanyaannya ada di transkrip pembahasan.
+
+`audio_mode: group` masih bisa dipakai untuk satu file per kelompok (`P1_L_B_031-034.mp3`) dengan jeda menjawab
+`answer_pause_ms`. Batch lama yang memakai mode itu bisa diubah ke satu file per nomor tanpa mengubah teks soal:
+
+```bash
+.venv/Scripts/python -m toefl_gen pisah-audio --batch output/tryout-10/seed-2030
+```
 
 ## Menyusun ulang tanpa biaya API
 

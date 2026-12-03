@@ -204,15 +204,7 @@ def cmd_merge_structure(args):
         write_section_workbook(target / f"P{p}" / f"P{p}_structure.xlsx", items, info["batch"], info["seed"])
         write_section_word(target / f"P{p}" / f"P{p}_structure_siadu.docx", items, "structure", p, info["seed"])
         write_paket_zips(target, p)
-    # Bentuk dari batch bank yang berbeda punya susunan famili sendiri, jadi kesejajaran antarpaket Structure
-    # diperiksa per batch sumber; section lain tetap diperiksa sebagai satu batch.
-    bp = load_blueprint()
-    issues = check_batch({s: b for s, b in sections.items() if s != "structure"}, bp)
-    groups = {}
-    for i, (label, _) in enumerate(sources[:paket]):
-        groups.setdefault(label.rsplit(" P", 1)[0], []).append(sections["structure"][i])
-    for name, batch in groups.items():
-        issues += [(level, f"{msg} (Structure dari {name})") for level, msg in check_batch({"structure": batch}, bp)]
+    issues = _check_merged(sections, info)
     write_summary(target / "ringkasan_batch.xlsx", info, sections, issues)
     write_archive(target / "batch.json", info, sections)
     n_err = sum(level == ERROR for level, _ in issues)
@@ -221,6 +213,61 @@ def cmd_merge_structure(args):
     print(f"Structure digabung: {info['structure_dari']}")
     print(f"QC: {n_err} error, {len(issues) - n_err} peringatan")
     return 1 if n_err else 0
+
+
+def cmd_split_audio(args):
+    """Ubah audio kelompok Part B dan C sebuah batch menjadi satu file per nomor. Teks soal, kunci, dan pembahasan
+    tidak berubah; yang dibuat ulang hanya audio, Word, Excel, dan ZIP Listening."""
+    from .listening import split_group_audio
+    from .models import Item
+    target = Path(args.batch)
+    archive = json.loads((target / "batch.json").read_text(encoding="utf-8"))
+    info = archive["info"]
+    sections = {name: [[Item(**it) for it in items] for items in batch] for name, batch in archive["sections"].items()}
+    if "listening" not in sections:
+        sys.exit("Batch ini tidak punya section Listening.")
+    engine = EdgeTTS()
+    for p, items in enumerate(sections["listening"], start=1):
+        audio_dir = target / f"P{p}" / "audio"
+        old = {it.meta["audio_file"] for it in items if it.meta.get("audio_numbers")}
+        changed = split_group_audio(items, p)
+        try:
+            made = render_items(items, audio_dir, engine, log=lambda *_: None)
+        except TTSError as e:
+            sys.exit(f"Gagal membuat audio paket {p}: {e}\nJalankan perintah yang sama untuk melanjutkan.")
+        manifest_path = audio_dir / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+        for name in old:
+            (audio_dir / name).unlink(missing_ok=True)
+            manifest.pop(name, None)
+        manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
+        write_section_workbook(target / f"P{p}" / f"P{p}_listening.xlsx", items, info["batch"], info["seed"])
+        write_section_word(target / f"P{p}" / f"P{p}_listening_siadu.docx", items, "listening", p, info["seed"])
+        write_paket_zips(target, p)
+        # Simpan setiap paket, supaya proses yang terhenti bisa dilanjutkan dari paket berikutnya.
+        write_archive(target / "batch.json", info, sections)
+        print(f"Paket {p}: {changed} soal dipisah, {made} audio dibuat, {len(old)} audio kelompok dihapus")
+    issues = _check_merged(sections, info)
+    write_summary(target / "ringkasan_batch.xlsx", info, sections, issues)
+    n_err = sum(level == ERROR for level, _ in issues)
+    for level, msg in issues:
+        print(f"[{level}] {msg}")
+    print(f"QC: {n_err} error, {len(issues) - n_err} peringatan")
+    return 1 if n_err else 0
+
+
+def _check_merged(sections, info):
+    """QC batch. Structure hasil gabung-structure diperiksa per batch sumber, karena susunan familinya berbeda."""
+    bp = load_blueprint()
+    if not info.get("structure_dari") or "structure" not in sections:
+        return check_batch(sections, bp)
+    issues = check_batch({s: b for s, b in sections.items() if s != "structure"}, bp)
+    groups = {}
+    for i, part in enumerate(info["structure_dari"].split(", ")):
+        groups.setdefault(part.split(" = ", 1)[1].rsplit(" P", 1)[0], []).append(sections["structure"][i])
+    for name, batch in groups.items():
+        issues += [(level, f"{msg} (Structure dari {name})") for level, msg in check_batch({"structure": batch}, bp)]
+    return issues
 
 
 def _avoided_part_c(value, bp, blocked):
@@ -444,6 +491,10 @@ def main(argv=None):
     gab.add_argument("--batch", required=True, help="batch tujuan, misalnya output/tryout-10/seed-2030")
     gab.add_argument("--dari", action="append", required=True, help="batch bank sumber Structure; boleh diulang, dipakai berurutan")
     gab.set_defaults(func=cmd_merge_structure)
+
+    pis = sub.add_parser("pisah-audio", help="Ubah audio kelompok Part B/C batch lama menjadi satu file per nomor")
+    pis.add_argument("--batch", required=True, help="folder batch, misalnya output/tryout-10/seed-2030")
+    pis.set_defaults(func=cmd_split_audio)
 
     chk = sub.add_parser("check-library", help="Validasi pustaka famili dan hitung kapasitasnya")
     chk.set_defaults(func=cmd_check_library)

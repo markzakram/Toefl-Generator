@@ -960,7 +960,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
       body = '<div class="q-audio" id="reader-audio">' + (entry
         ? '<button type="button" class="secondary-button" data-reader-audio="' + it.no + '">' + icon('play') + 'Putar audio' + (it.audioSeconds ? ' (' + clock(it.audioSeconds) + ')' : '') + '</button>'
         : '<span class="q-note">Audio soal ini tidak ada di bank.</span>') + '</div>' +
-        (withKey ? '<div class="q-stem">' + esc(it.question) + '</div>' : '<p class="q-note">Dengarkan audio, lalu pilih jawaban.</p>');
+        '<div class="q-stem">' + esc(it.stem) + '</div>';
     } else if (it.section === 'reading') {
       const passage = readerPassages(p)[it.passage];
       body = (passage ? '<details class="q-passage" open><summary>' + esc(passage.heading) + ' · ' + passage.words + ' kata</summary><div class="q-passage-body">' + paragraphs(passage.body) + '</div></details>' : '') +

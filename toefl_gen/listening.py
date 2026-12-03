@@ -415,11 +415,36 @@ PART_DIRECTIONS = {
 from .tts import PAUSE  # noqa: E402  (baris jeda di naskah audio)
 
 
+def _opening(part, group, lines):
+    """Pembuka satu kelompok: petunjuk bagian (kelompok pertama saja), instruksi nomor, lalu percakapan atau kuliah."""
+    script = [["NARRATOR", PART_DIRECTIONS[part]]] if group["index"] == 1 else []
+    return script + [["NARRATOR", intro(part, group)]] + lines
+
+
+def split_group_audio(items, k):
+    """Ubah audio kelompok Part B dan C (satu file untuk 4 soal) menjadi satu file per nomor, tanpa mengubah teks soal.
+    Nomor pertama berisi petunjuk, instruksi nomor, percakapan atau kuliah, dan pertanyaannya;
+    nomor berikutnya hanya pertanyaannya. Kembalikan jumlah soal yang diubah."""
+    groups = {}
+    for it in items:
+        if it.meta.get("audio_numbers"):
+            groups.setdefault(it.meta["audio_file"], []).append(it)
+    for members in groups.values():
+        members.sort(key=lambda it: it.number)
+        shared = members[0].meta["audio_script"]
+        opening = shared[:shared.index(["NARRATOR", members[0].meta["question"]])]
+        for j, it in enumerate(members):
+            it.meta.update(audio_script=(opening if j == 0 else []) + [["NARRATOR", it.meta["question"]]],
+                           audio_file=_audio_name(k, it.part, it.number), audio_numbers=None)
+            it.meta.pop("audio_seconds", None)
+            it.meta.pop("audio_path", None)
+    return sum(len(m) for m in groups.values())
+
+
 def group_script(part, group, lines, questions, pause_ms):
     """Naskah satu file audio untuk satu kelompok: petunjuk bagian (kelompok pertama saja), instruksi nomor,
     percakapan atau kuliah, lalu setiap pertanyaan diikuti jeda menjawab."""
-    script = [["NARRATOR", PART_DIRECTIONS[part]]] if group["index"] == 1 else []
-    script += [["NARRATOR", intro(part, group)]] + lines
+    script = _opening(part, group, lines)
     for question in questions:
         script += [["NARRATOR", question], [PAUSE, str(pause_ms)]]
     return script
@@ -459,7 +484,11 @@ def build_group_items(data, part, group, k, audio_mode, type_meta, pause_ms=1200
         if shared:
             script, audio_file = shared, group_file
         else:
-            script = ([["NARRATOR", opening]] + lines if audio_mode == "every" or j == 0 else []) + [["NARRATOR", question]]
+            if j == 0:
+                head = _opening(part, group, lines)
+            else:
+                head = [["NARRATOR", opening]] + lines if audio_mode == "every" else []
+            script = head + [["NARRATOR", question]]
             audio_file = _audio_name(k, part, s["slot"])
         options, reasons, penjelasan = place_key(q, s["key"])
         meta = type_meta[s["type"]]

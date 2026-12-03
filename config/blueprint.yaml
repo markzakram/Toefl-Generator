@@ -30,9 +30,10 @@ sections:
     part_c_words: [180, 300]
     # group: satu file audio untuk satu kelompok 4 soal Part B dan C (petunjuk bagian di kelompok pertama,
     #        instruksi "Questions 31 through 34...", percakapan/kuliah, lalu 4 pertanyaan dengan jeda menjawab).
-    # first: percakapan/kuliah Part B dan C hanya ada di file audio soal pertama tiap kelompok.
+    # first: satu file per soal. Soal pertama tiap kelompok berisi petunjuk bagian (kelompok pertama), instruksi
+    #        nomor, percakapan/kuliah, dan pertanyaannya; soal berikutnya hanya pertanyaannya. (bawaan)
     # every: percakapan/kuliah diulang di setiap file soal.
-    audio_mode: group
+    audio_mode: first
     answer_pause_ms: 12000
   structure:
     lesson_name: Structure and Written Expression

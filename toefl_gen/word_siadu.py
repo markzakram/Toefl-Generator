@@ -15,8 +15,8 @@ from .review_html import PART_LABELS, SECTIONS, type_label, type_names
 CATEGORY = "TOEFL ITP"
 BLOCK_LABELS = ("Pembahasan:", "Transkrip Audio:", "Cara cepat:")
 AUDIO_GUIDE = ("Audio ada di folder audio. Unggah file yang namanya tertulis di baris File audio pada setiap soal. "
-               "Di Part B dan C, satu file audio dipakai empat soal: instruksi, percakapan atau kuliah, lalu keempat "
-               "pertanyaan dengan jeda menjawab. Nama filenya sama di keempat soal itu.")
+               "Di Part B dan C, soal pertama tiap kelompok berisi instruksi, percakapan atau kuliah, lalu pertanyaannya; "
+               "soal berikutnya hanya berisi pertanyaannya.")
 
 
 def _new_document():

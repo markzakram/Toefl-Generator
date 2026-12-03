@@ -5,7 +5,8 @@ import openpyxl
 
 from toefl_gen.blueprint import key_bounds, load_blueprint
 from toefl_gen.exporter import META_HEADERS, write_section_workbook
-from toefl_gen.listening import (copy_problems, generate_listening, load_types, plan_listening, validate_a)
+from toefl_gen.listening import (copy_problems, generate_listening, load_types, plan_listening, split_group_audio,
+                                 validate_a)
 from toefl_gen.qc import ERROR, WARN, check_batch
 from toefl_gen.tts import render_items
 
@@ -113,21 +114,48 @@ def test_generate_with_fake_client_passes_qc(tmp_path):
         assert 'ucapan "finish the outline tonight".' in items[31].pembahasan
         a = items[0]
         assert len(a.meta["audio_script"]) == 3 and a.meta["audio_script"][-1][0] == "NARRATOR"
-        # Part B dan C: satu audio untuk satu kelompok 4 soal.
+        # Part B dan C: satu file per nomor; percakapan/kuliah hanya di soal pertama tiap kelompok.
         b_group = items[30:34]
         script = b_group[0].meta["audio_script"]
-        assert len({it.meta["audio_file"] for it in b_group}) == 1 and b_group[0].meta["audio_file"].endswith("_L_B_031-034.mp3")
-        assert all(it.meta["audio_script"] == script and it.meta["audio_numbers"] == [31, 34] for it in b_group)
+        assert [it.meta["audio_file"][-11:] for it in b_group] == ["L_B_031.mp3", "L_B_032.mp3", "L_B_033.mp3", "L_B_034.mp3"]
         assert script[0][1].startswith("Part B.") and script[1][1].startswith("Questions 31 through 34")
-        questions = [script[i - 1][1] for i, (spk, _) in enumerate(script) if spk == "JEDA"]
-        assert questions == [it.meta["question"] for it in b_group]
-        assert all(ms == "12000" for spk, ms in script if spk == "JEDA")
+        assert script[-1] == ["NARRATOR", b_group[0].meta["question"]] and "JEDA" not in {spk for spk, _ in script}
+        assert all(it.meta["audio_script"] == [["NARRATOR", it.meta["question"]]] for it in b_group[1:])
+        assert all(not it.meta.get("audio_numbers") for it in items)
         assert items[34].meta["audio_script"][0][1].startswith("Questions 35 through 38")
         c_first = items[38]
         assert c_first.meta["audio_script"][0][1].startswith("Part C.")
         assert re.match(r"Questions 39 through 42\. Listen to part of a lecture in an? [\w ]+ class\.", c_first.meta["audio_script"][1][1])
         assert items[42].meta["audio_script"][0][1].startswith("Questions 43 through 46")
-        assert len({it.meta["audio_file"] for it in items}) == 35
+        assert len({it.meta["audio_file"] for it in items}) == 50
+
+
+def test_audio_mode_group_one_file_per_group(tmp_path):
+    bp = load_blueprint()
+    bp["sections"]["listening"]["audio_mode"] = "group"
+    items = generate_listening(plan_listening(bp, 2, 1), bp, tmp_path, lambda: FakeClient(), log=lambda *_: None)[0]
+    b_group = items[30:34]
+    script = b_group[0].meta["audio_script"]
+    assert len({it.meta["audio_file"] for it in b_group}) == 1 and b_group[0].meta["audio_file"].endswith("_L_B_031-034.mp3")
+    assert all(it.meta["audio_script"] == script and it.meta["audio_numbers"] == [31, 34] for it in b_group)
+    assert script[0][1].startswith("Part B.") and script[1][1].startswith("Questions 31 through 34")
+    questions = [script[i - 1][1] for i, (spk, _) in enumerate(script) if spk == "JEDA"]
+    assert questions == [it.meta["question"] for it in b_group]
+    assert all(ms == "12000" for spk, ms in script if spk == "JEDA")
+    assert len({it.meta["audio_file"] for it in items}) == 35
+
+
+def test_pisah_audio_kelompok_sama_dengan_mode_per_nomor_dan_soal_tetap(tmp_path):
+    bp = load_blueprint()
+    bp["sections"]["listening"]["audio_mode"] = "group"
+    grouped = generate_listening(plan_listening(bp, 2, 1), bp, tmp_path / "g", lambda: FakeClient(), log=lambda *_: None)[0]
+    before = [(it.stem, it.options, it.key, it.pembahasan, it.fingerprint) for it in grouped]
+    assert split_group_audio(grouped, 1) == 20
+    bp["sections"]["listening"]["audio_mode"] = "first"
+    first = generate_listening(plan_listening(bp, 2, 1), bp, tmp_path / "f", lambda: FakeClient(), log=lambda *_: None)[0]
+    assert [(it.meta["audio_file"], it.meta["audio_script"]) for it in grouped] ==            [(it.meta["audio_file"], it.meta["audio_script"]) for it in first]
+    assert [(it.stem, it.options, it.key, it.pembahasan, it.fingerprint) for it in grouped] == before
+    assert split_group_audio(grouped, 1) == 0
 
 
 def test_audio_mode_every_repeats_conversation(tmp_path):
@@ -135,7 +163,9 @@ def test_audio_mode_every_repeats_conversation(tmp_path):
     bp["sections"]["listening"]["audio_mode"] = "every"
     plan = plan_listening(bp, 2, 1)
     batch = generate_listening(plan, bp, tmp_path, lambda: FakeClient(), log=lambda *_: None)
-    assert all(len(it.meta["audio_script"]) == 12 for it in batch[0] if it.part == "B")
+    b = [it for it in batch[0] if it.part == "B"]
+    lines = b[1].meta["audio_script"][1:-1]
+    assert len(lines) == 10 and all(it.meta["audio_script"][-1 - len(lines):-1] == lines for it in b[:4])
 
 
 def test_copied_option_is_rejected():
@@ -200,8 +230,8 @@ def test_key_longest_too_often_is_rejected():
 def test_render_audio_and_reuse(tmp_path):
     _, batch, _ = make_batch(tmp_path, paket=1)
     items = batch[0]
-    # 30 audio Part A ditambah 5 audio kelompok Part B dan C.
-    assert render_items(items, tmp_path / "audio", FakeEngine(), log=lambda *_: None) == 35
+    # Satu file per nomor: 30 Part A ditambah 20 Part B dan C.
+    assert render_items(items, tmp_path / "audio", FakeEngine(), log=lambda *_: None) == 50
     assert render_items(items, tmp_path / "audio", FakeEngine(), log=lambda *_: None) == 0
     issues = check_batch({"listening": batch}, BP)
     assert [m for lvl, m in issues if lvl in (ERROR, WARN)] == []
@@ -219,8 +249,8 @@ def test_excel_has_audio_column(tmp_path):
 
 def test_audio_mode_first_keeps_conversation_in_first_file(tmp_path):
     bp = load_blueprint()
-    bp["sections"]["listening"]["audio_mode"] = "first"
+    assert bp["sections"]["listening"]["audio_mode"] == "first"
     plan = plan_listening(bp, 2, 1)
     items = generate_listening(plan, bp, tmp_path, lambda: FakeClient(), log=lambda *_: None)[0]
-    assert items[30].meta["audio_script"][0][1].startswith("Questions 31 through 34")
+    assert items[30].meta["audio_script"][1][1].startswith("Questions 31 through 34")
     assert len(items[31].meta["audio_script"]) == 1 and items[31].meta["audio_file"] == "P1_L_B_032.mp3"

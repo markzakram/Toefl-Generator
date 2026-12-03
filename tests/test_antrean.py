@@ -1,6 +1,7 @@
 """Jalur tanpa API: permintaan ditulis ke file, dijawab di luar generator, lalu batch disusun dari jawaban itu."""
 
 import json
+import zipfile
 
 import pytest
 
@@ -63,7 +64,7 @@ def test_antrean_per_paket_sampai_batch_lengkap(tmp_path, monkeypatch, capsys):
     assert archive["info"]["model"] == "Claude Code (tanpa API)" and archive["info"]["biaya_api_usd"] == 0
     assert [len(p) for p in archive["sections"]["listening"]] == [50, 50]
     assert [len(p) for p in archive["sections"]["reading"]] == [50, 50]
-    assert (out / "seed-11" / "P2" / "audio" / "P2_L_C_039-042.mp3").exists()
+    assert (out / "seed-11" / "P2" / "audio" / "P2_L_C_039.mp3").exists() and (out / "seed-11" / "P2" / "audio" / "P2_L_C_042.mp3").exists()
 
 
 def test_jawaban_yang_tidak_lolos_validasi_menjadi_permintaan_perbaikan(tmp_path, capsys):
@@ -101,3 +102,29 @@ def test_gabung_structure_dari_bank(tmp_path, monkeypatch):
     assert archive["sections"]["structure"] == bank["sections"]["structure"]
     assert "P2 = seed-21 P2" in archive["info"]["structure_dari"]
     assert (target / "P2" / "P2_structure_siadu.docx").exists() and (target / "P2" / "P2_structure.xlsx").exists()
+
+
+def test_pisah_audio_batch_lama(tmp_path, monkeypatch):
+    from toefl_gen.blueprint import load_blueprint
+    monkeypatch.setattr("toefl_gen.cli.EdgeTTS", FakeEngine)
+    grouped = load_blueprint()
+    grouped["sections"]["listening"]["audio_mode"] = "group"
+    monkeypatch.setattr("toefl_gen.cli.load_blueprint", lambda: grouped)
+    queue, out = tmp_path / "antrean", tmp_path / "hasil"
+    args = ["generate", "--seed", "14", "--paket", "1", "--sections", "listening", "--no-register",
+            "--antrean", str(queue), "--out", str(out)]
+    while main(args) == 3:
+        _answer_all(queue)
+    batch = out / "seed-14"
+    audio = batch / "P1" / "audio"
+    before = json.loads((batch / "batch.json").read_text(encoding="utf-8"))["sections"]["listening"][0]
+    assert (audio / "P1_L_B_031-034.mp3").exists() and len(list(audio.glob("*.mp3"))) == 35
+    assert main(["pisah-audio", "--batch", str(batch)]) == 0
+    after = json.loads((batch / "batch.json").read_text(encoding="utf-8"))["sections"]["listening"][0]
+    assert len(list(audio.glob("*.mp3"))) == 50 and not (audio / "P1_L_B_031-034.mp3").exists()
+    assert "P1_L_B_031-034.mp3" not in json.loads((audio / "manifest.json").read_text(encoding="utf-8"))
+    assert [(a["stem"], a["options"], a["key"], a["pembahasan"]) for a in after] == \
+           [(b["stem"], b["options"], b["key"], b["pembahasan"]) for b in before]
+    assert after[31]["meta"]["audio_file"] == "P1_L_B_032.mp3" and after[31]["meta"]["audio_seconds"]
+    with zipfile.ZipFile(batch / "P1_audio.zip") as archive:
+        assert len(archive.namelist()) == 50

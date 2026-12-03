@@ -872,7 +872,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0 
       return '<div class="opt' + (L === it.key ? ' is-key' : '') + '"><span class="bub">' + L + '</span><span class="opt-text">' + esc(text) + '</span><span class="opt-chips">' + chips + '</span></div>';
     }).join('');
     const main = it.section === 'listening'
-      ? '<div class="stack"><div class="booklet">' + esc(it.question) + '</div><div data-audio-slot>' + (it.audio ? '<button type="button" class="btn" data-act="review-audio" data-file="' + esc(it.audio) + '">Putar audio</button>' : '') + '</div></div>'
+      ? '<div class="stack"><div class="booklet">' + esc(it.stem) + '</div><div data-audio-slot>' + (it.audio ? '<button type="button" class="btn" data-act="review-audio" data-file="' + esc(it.audio) + '">Putar audio</button>' : '') + '</div></div>'
       : '<div class="booklet">' + stemHtml(it) + '</div>';
     const flags = it.flags.length ? '<ul class="flag-list">' + it.flags.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' : '';
     const sim = it.sim ? '<details><summary>Jawaban simulasi</summary><div class="table-wrap"><table class="sim-table" style="margin-top:6px"><thead><tr><th>Persona</th><th>Jawab</th><th>Yakin</th><th>Alasan</th></tr></thead><tbody>' +
