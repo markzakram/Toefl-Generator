@@ -1114,7 +1114,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     meter.firstChild.style.width = (count / all.length * 100) + '%';
   }
 
-  // ---------- ZIP tanpa kompresi: mp3, docx, dan xlsx sudah terkompresi ----------
+  // ---------- ZIP: mp3, docx, dan xlsx sudah terkompresi, jadi disimpan apa adanya kecuali diberi `packed` ----------
   const CRC_TABLE = (() => {
     const table = new Uint32Array(256);
     for (let n = 0; n < 256; n++) {
@@ -1135,17 +1135,18 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     const DOS_DATE = 33; // 1 Januari 1980: tanggal berkas tidak dipakai.
     files.forEach(file => {
       const name = new TextEncoder().encode(file.name), crc = crc32(file.bytes), length = file.bytes.length;
+      const data = file.packed || file.bytes, method = file.packed ? 8 : 0;
       const head = new DataView(new ArrayBuffer(30));
-      head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true);
-      head.setUint16(12, DOS_DATE, true); head.setUint32(14, crc, true); head.setUint32(18, length, true);
+      head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true); head.setUint16(8, method, true);
+      head.setUint16(12, DOS_DATE, true); head.setUint32(14, crc, true); head.setUint32(18, data.length, true);
       head.setUint32(22, length, true); head.setUint16(26, name.length, true);
-      parts.push(new Uint8Array(head.buffer), name, file.bytes);
+      parts.push(new Uint8Array(head.buffer), name, data);
       const entry = new DataView(new ArrayBuffer(46));
       entry.setUint32(0, 0x02014b50, true); entry.setUint16(4, 20, true); entry.setUint16(6, 20, true); entry.setUint16(8, 0x0800, true);
-      entry.setUint16(14, DOS_DATE, true); entry.setUint32(16, crc, true); entry.setUint32(20, length, true);
+      entry.setUint16(10, method, true); entry.setUint16(14, DOS_DATE, true); entry.setUint32(16, crc, true); entry.setUint32(20, data.length, true);
       entry.setUint32(24, length, true); entry.setUint16(28, name.length, true); entry.setUint32(42, offset, true);
       central.push(new Uint8Array(entry.buffer), name);
-      offset += 30 + name.length + length;
+      offset += 30 + name.length + data.length;
     });
     const centralSize = central.reduce((sum, part) => sum + part.length, 0);
     const end = new DataView(new ArrayBuffer(22));
@@ -1153,6 +1154,46 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     end.setUint32(12, centralSize, true); end.setUint32(16, offset, true);
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
   }
+  // Word di bank menulis "Chapter: Paket N" sesuai paket asalnya. Saat diunduh, nomornya diganti dengan nomor paket
+  // hasil generate. Kalau browser belum bisa membuka ZIP, file aslinya yang diunduh.
+  async function inflateRaw(bytes, kind = DecompressionStream) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new kind('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function readZip(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let end = bytes.length - 22;
+    while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+    if (end < 0) throw new Error('Bukan file ZIP.');
+    const files = [];
+    let at = view.getUint32(end + 16, true);
+    for (let i = view.getUint16(end + 10, true); i > 0; i--) {
+      const method = view.getUint16(at + 10, true), size = view.getUint32(at + 20, true), local = view.getUint32(at + 42, true);
+      const nameLength = view.getUint16(at + 28, true);
+      const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
+      const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      const raw = bytes.subarray(start, start + size);
+      files.push({ name, bytes: method === 8 ? await inflateRaw(raw) : raw.slice() });
+      at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    }
+    return files;
+  }
+  async function wordForPaket(bytes, no) {
+    if (typeof DecompressionStream === 'undefined' || typeof CompressionStream === 'undefined') return bytes;
+    try {
+      const files = await readZip(bytes);
+      const doc = files.find(f => f.name === 'word/document.xml');
+      const xml = new TextDecoder().decode(doc.bytes);
+      const fixed = xml.replace(/>Chapter: Paket \d+</g, '>Chapter: Paket ' + no + '<');
+      if (fixed === xml) return bytes;
+      doc.bytes = new TextEncoder().encode(fixed);
+      for (const f of files) f.packed = await inflateRaw(f.bytes, CompressionStream);
+      return new Uint8Array(await makeZip(files).arrayBuffer());
+    } catch (e) {
+      return bytes;
+    }
+  }
+  const docBytes = (p, e, bytes) => (!p.isPractice && e.name.endsWith('.docx') ? wordForPaket(bytes, p.no) : bytes);
   async function fetchAll(entries, progress) {
     const out = new Array(entries.length);
     let next = 0, finished = 0;
@@ -1182,7 +1223,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     const bytes = await fetchAll([...docs, ...audio], progress);
     const guide = manifest.guide.replace('Paket {paket}', p.title).replace(/\n/g, '\r\n');
     const files = [{ name: root + 'CARA_INPUT.txt', bytes: new TextEncoder().encode(guide) }];
-    docs.forEach((e, i) => files.push({ name: root + docName(p, e), bytes: bytes[i] }));
+    for (const [i, e] of docs.entries()) files.push({ name: root + docName(p, e), bytes: await docBytes(p, e, bytes[i]) });
     audio.forEach((e, i) => files.push({ name: root + 'audio/' + e.name, bytes: bytes[docs.length + i] }));
     return makeZip(files);
   }
@@ -1204,7 +1245,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     const docs = docEntries(p), audio = audioEntries(p);
     const bytes = await fetchAll([...docs, ...audio], progress);
     const files = {}, audioData = {};
-    docs.forEach((e, i) => { files[docName(p, e)] = toBase64(bytes[i]); });
+    for (const [i, e] of docs.entries()) files[docName(p, e)] = toBase64(await docBytes(p, e, bytes[i]));
     audio.forEach((e, i) => { audioData[e.name] = toBase64(bytes[docs.length + i]); });
     const isPractice = p.isPractice;
     const meta = p.forms[0].body.meta;
@@ -1240,10 +1281,12 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accen
     }
   }
   function saveFile(button) {
-    const code = button.dataset.saveFile, entry = entryFor(code);
-    const name = code.startsWith('doc:') ? docName(current(), entry) : entry.name;
+    const code = button.dataset.saveFile, entry = entryFor(code), p = current();
+    const isDoc = code.startsWith('doc:');
+    const name = isDoc ? docName(p, entry) : entry.name;
     busy(button, button.dataset.label, button.dataset.doneLabel, entry.file, async () => {
-      saveBlob(name, new Blob([await readBin(entry.file)]));
+      const bytes = await readBin(entry.file);
+      saveBlob(name, new Blob([isDoc ? await docBytes(p, entry, bytes) : bytes]));
     }, name);
   }
   function savePack(button) {

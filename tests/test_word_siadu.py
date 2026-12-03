@@ -41,8 +41,9 @@ def test_susunan_soal_mengikuti_format_siadu(tmp_path):
     chunks = _chunks(_paragraphs(path))
     assert [c[0] for c in chunks] == ["Soal 1", "Soal 16"]
     metadata, content, explanation = _parts(chunks[0])
-    assert metadata == ["Category: TOEFL ITP", "Lesson: Structure and Written Expression",
-                        "Chapter: Structure - subject-verb agreement", "Bentuk Soal: Option New", "Tingkat Kesulitan: Sedang"]
+    assert metadata == ["Category: Bahasa Inggris", "Lesson: Grammar and Vocabulary",
+                        "Chapter: Structure", "Bentuk Soal: Option New", "Tingkat Kesulitan: Sedang"]
+    assert _parts(chunks[1])[0][2] == "Chapter: Written Expression"
     assert content == ["The cat ___ here.", "A. satu", "B. dua", "C. tiga", "D. empat"]
     assert explanation == ["Jawaban: B", "Pembahasan:", "", "Soal ini membahas X.", "",
                            "* Opsi A keliru karena alasan A.", "* Opsi C keliru karena alasan C.",
@@ -56,7 +57,8 @@ def test_nama_file_audio_hanya_ada_di_metadata(tmp_path):
     lines = _paragraphs(path)
     metadata, content, explanation = _parts(_chunks(lines)[0])
     assert "File audio: P1_L_A_001.mp3" in metadata
-    assert "Chapter: Part A - Idiom" in metadata
+    assert metadata[:4] == ["Category: Bahasa Inggris", "Lesson: Listening Comprehension", "Chapter: Part A - Short Conversation",
+                            "File audio: P1_L_A_001.mp3"]
     assert not any("mp3" in line for line in content + explanation)
     assert content[0] == "Listen to the audio carefully."
     assert explanation[:6] == ["Jawaban: B", "Pembahasan:", "", "Transkrip Audio:", "MAN: Hi.", "NARRATOR: What?"]
@@ -72,9 +74,9 @@ def test_section_tanpa_audio_tidak_memuat_petunjuk_audio(tmp_path):
 def test_teks_reading_menjadi_paragraf_sebelum_opsi(tmp_path):
     path = tmp_path / "r.docx"
     stem = "PASSAGE 1: Judul\n\nParagraf satu.\n\nParagraf dua.\n\nWhat is the main idea?"
-    write_section_word(path, [_item("reading", "reading", 1, stem, family="main_idea")], "reading", 1, 1)
+    write_section_word(path, [_item("reading", "reading", 1, stem, family="main_idea")], "reading", 7, 1)
     metadata, content, _ = _parts(_chunks(_paragraphs(path))[0])
-    assert "Chapter: Main idea" in metadata
+    assert metadata[:3] == ["Category: Bahasa Inggris", "Lesson: Reading Comprehension", "Chapter: Paket 7"]
     assert content[:4] == ["PASSAGE 1: Judul", "Paragraf satu.", "Paragraf dua.", "What is the main idea?"]
     assert content[4] == "A. satu"
 
@@ -97,3 +99,12 @@ def test_perintah_generate_membuat_word_per_paket(tmp_path):
     chunks = _chunks(_paragraphs(path))
     assert len(chunks) == 40
     assert all(_parts(c)[1][-4][:3] == "A. " and _parts(c)[1][-1][:3] == "D. " for c in chunks)
+
+
+def test_tulis_word_memperbarui_batch_lama(tmp_path):
+    assert main(["generate", "--seed", "2", "--paket", "2", "--sections", "structure", "--no-register", "--out", str(tmp_path)]) == 0
+    path = tmp_path / "seed-2" / "P2" / "P2_structure_siadu.docx"
+    path.unlink()
+    assert main(["tulis-word", "--batch", str(tmp_path / "seed-2")]) == 0
+    metadata, _, _ = _parts(_chunks(_paragraphs(path))[0])
+    assert metadata[:3] == ["Category: Bahasa Inggris", "Lesson: Grammar and Vocabulary", "Chapter: Structure"]

@@ -10,9 +10,13 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Pt, Twips
 
 from .models import LETTERS
-from .review_html import PART_LABELS, SECTIONS, type_label, type_names
+from .review_html import SECTIONS
 
-CATEGORY = "TOEFL ITP"
+# Mengikuti pohon bank soal SiAdu: Category > Lesson > Chapter.
+CATEGORY = "Bahasa Inggris"
+LESSONS = {"listening": "Listening Comprehension", "structure": "Grammar and Vocabulary", "reading": "Reading Comprehension"}
+CHAPTERS = {"A": "Part A - Short Conversation", "B": "Part B - Long Conversation", "C": "Part C - Lecture",
+            "structure": "Structure", "written_expression": "Written Expression"}
 BLOCK_LABELS = ("Pembahasan:", "Transkrip Audio:", "Cara cepat:")
 AUDIO_GUIDE = ("Audio ada di folder audio. Unggah file yang namanya tertulis di baris File audio pada setiap soal. "
                "Di Part B dan C, soal pertama tiap kelompok berisi instruksi, percakapan atau kuliah, lalu pertanyaannya; "
@@ -47,15 +51,19 @@ def _add(doc, text="", bold=False, keep_next=False, style=None):
     return paragraph
 
 
-def chapter(item, names):
-    return " - ".join(filter(None, [PART_LABELS.get(item.part), type_label(names, item.section, item.part, item.family_id)]))
+def chapter(item, paket):
+    """Listening per Part, Structure per bagian (soalnya bisa diacak), Reading per paket.
+    Website mengganti nomor "Paket N" bila bentuk Reading ini dipakai di paket lain."""
+    if item.section == "reading":
+        return f"Paket {paket}"
+    return CHAPTERS[item.part]
 
 
-def _add_item(doc, index, item, names):
+def _add_item(doc, index, item, paket):
     _add(doc, f"Soal {index}", keep_next=True, style="SiaduQuestion")
     _add(doc, f"Category: {CATEGORY}", bold=True, keep_next=True)
-    _add(doc, f"Lesson: {SECTIONS[item.section]['label']}", bold=True, keep_next=True)
-    _add(doc, f"Chapter: {chapter(item, names)}", bold=True, keep_next=True)
+    _add(doc, f"Lesson: {LESSONS[item.section]}", bold=True, keep_next=True)
+    _add(doc, f"Chapter: {chapter(item, paket)}", bold=True, keep_next=True)
     if item.meta.get("audio_file"):
         numbers = item.meta.get("audio_numbers")
         shared = f" (satu audio untuk soal {numbers[0]}-{numbers[1]})" if numbers else ""
@@ -74,12 +82,11 @@ def _add_item(doc, index, item, names):
 
 def write_section_word(path, items, section, paket, seed, label=None):
     doc = _new_document()
-    names = type_names()
     _add(doc, f"TOEFL ITP - {label or f'Paket {paket}'} - {SECTIONS[section]['label']}", bold=True)
     _add(doc, f"Format input Word SiAdu - {len(items)} soal - seed {seed}")
     if any(it.meta.get("audio_file") for it in items):
         _add(doc, AUDIO_GUIDE)
     for it in items:
-        _add_item(doc, it.number, it, names)
+        _add_item(doc, it.number, it, paket)
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)

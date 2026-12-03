@@ -256,6 +256,23 @@ def cmd_split_audio(args):
     return 1 if n_err else 0
 
 
+def cmd_rewrite_word(args):
+    """Tulis ulang Word SiAdu dan ZIP batch yang sudah ada dengan format Word terbaru. Isi soal tidak berubah."""
+    from .models import Item
+    for folder in args.batch:
+        target = Path(folder)
+        archive = json.loads((target / "batch.json").read_text(encoding="utf-8"))
+        info = archive["info"]
+        for section, batch in archive["sections"].items():
+            for p, items in enumerate(batch, start=1):
+                write_section_word(target / f"P{p}" / f"P{p}_{section}_siadu.docx", [Item(**it) for it in items],
+                                   section, p, info["seed"])
+        for p in range(1, info["paket"] + 1):
+            write_paket_zips(target, p)
+        print(f"{info['batch']}: Word dan ZIP {info['paket']} paket ditulis ulang")
+    return 0
+
+
 def _check_merged(sections, info):
     """QC batch. Structure hasil gabung-structure diperiksa per batch sumber, karena susunan familinya berbeda."""
     bp = load_blueprint()
@@ -495,6 +512,10 @@ def main(argv=None):
     pis = sub.add_parser("pisah-audio", help="Ubah audio kelompok Part B/C batch lama menjadi satu file per nomor")
     pis.add_argument("--batch", required=True, help="folder batch, misalnya output/tryout-10/seed-2030")
     pis.set_defaults(func=cmd_split_audio)
+
+    tw = sub.add_parser("tulis-word", help="Tulis ulang Word SiAdu dan ZIP batch lama dengan format Word terbaru")
+    tw.add_argument("--batch", action="append", required=True, help="folder batch; boleh diulang")
+    tw.set_defaults(func=cmd_rewrite_word)
 
     chk = sub.add_parser("check-library", help="Validasi pustaka famili dan hitung kapasitasnya")
     chk.set_defaults(func=cmd_check_library)

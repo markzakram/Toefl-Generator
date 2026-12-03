@@ -98,7 +98,7 @@ Kalau memakai SiAdu Auto Input v2.7.1:
 - Skrip selalu mengisi tipe soal sebagai teks. Untuk Listening, pakai `Isi 1 Soal Tanpa Simpan`, lalu lanjutkan langkah 2
   dan 3 di atas secara manual. Antrean simpan otomatis akan menyimpan soal tanpa audio.
 
-Baris `Category`, `Lesson`, dan `Chapter` di Word masih usulan generator dan perlu dicocokkan dengan nama di bank soal.
+Metadata setiap soal di Word mengikuti pohon bank soal SiAdu: `Category: Bahasa Inggris`, lalu `Lesson` dan `Chapter`. Listening: Lesson Listening Comprehension, Chapter `Part A - Short Conversation`, `Part B - Long Conversation`, atau `Part C - Lecture`. Structure: Lesson Grammar and Vocabulary, Chapter `Structure` atau `Written Expression`. Reading: Lesson Reading Comprehension, Chapter `Paket N`; Word Reading yang diunduh dari website memakai nomor paket hasil generate. Batch lama bisa diperbarui ke format ini tanpa mengubah soal dengan `toefl_gen tulis-word --batch <folder batch>`.
 
 ## Website generator
 
